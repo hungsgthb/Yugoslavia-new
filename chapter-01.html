@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>第一章：巴爾幹半島自然地理和民族起源｜《南斯拉夫》專題導覽</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-5: #5e4b8b;
+      --data-context: #c4bfb2;
+
+      /* Map & semantic supporting tokens */
+      --map-ocean: #dce8ee;
+      --map-land-muted: #ebe7dc;
+      --map-land-core: #2c6275;
+      --map-land-broad: #d99000;
+      --map-mountain: #8b5a2b;
+      --map-river: #1f4e5f;
+      --tag-bg: #f5e6c4;
+      --tag-slate-bg: #e3edf0;
+      --tag-pine-bg: #e1efe8;
+      --tag-brick-bg: #f7e3e0;
+      --border-subtle: #c8c4b8;
+
+      /* Typography */
+      --font-headline: 'Noto Serif TC', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Shape & rules */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.01em;
+      --label-tracking: 0.06em;
+
+      /* Shared design foundation tokens */
+      --positive: #2b6e52;
+      --warning: #b4690e;
+      --focus: #1f4e5f;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.15rem, 1.45rem + 2.8vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.2rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page layout container -- overflow-x: clip keeps sticky scroller alive */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow-x: clip;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Treatments */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: var(--heading-tracking);
+    }
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.22;
+      margin-bottom: var(--space-xs);
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+    }
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      color: var(--secondary);
+      max-width: 62ch;
+      margin-top: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+
+    /* Series Ribbon */
+    .chapter-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-lg);
+      flex-wrap: wrap;
+    }
+    .chapter-dots {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .ch-dot {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: var(--card-border);
+      text-decoration: none;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .ch-dot.is-current {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .ch-dot:hover:not(.is-current) {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Hero metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .metric-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
+      font-weight: 700;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .metric-desc {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Quick section jump bar */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .jump-link:hover {
+      background: var(--surface-container);
+      color: var(--secondary);
+    }
+
+    /* Buttons & Controls */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn.is-active, .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.is-active:hover:not(:disabled), .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--tertiary);
+    }
+    .tag-slate { background: var(--tag-slate-bg); color: var(--secondary); }
+    .tag-pine { background: var(--tag-pine-bg); color: var(--data-3); }
+    .tag-brick { background: var(--tag-brick-bg); color: var(--data-4); }
+
+    /* Section 1: Geography & Vector Map */
+    .geo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .map-shell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    #balkan-geo-map {
+      width: 100%;
+      height: 480px;
+      min-height: 460px;
+      background: var(--map-ocean);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      z-index: 1;
+    }
+    .leaflet-container {
+      background: var(--map-ocean);
+      font-family: var(--font-body);
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      padding-top: var(--space-xs);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: var(--badge-radius);
+      border: 1px solid var(--outline-variant);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-core { background: var(--map-land-core); }
+    .swatch-broad { background: var(--map-land-broad); }
+    .swatch-mountain { background: var(--map-mountain); }
+    .swatch-muted { background: var(--map-land-muted); }
+
+    .geo-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .geo-mode-detail {
+      border-left: 3px solid var(--secondary);
+      padding-left: var(--space-md);
+    }
+    .fact-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .fact-list li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+    .fact-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* Section 2: Sticky Scrollytelling PIN CORE */
+    .scrolly {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .scrolly-graphic {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: var(--space-md) 0;
+    }
+    .scrolly-stage {
+      width: 100%;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 460px;
+    }
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-sm);
+    }
+    .stage-era {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .stage-svg-wrap {
+      width: 100%;
+      min-height: 320px;
+      background: var(--map-ocean);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .stage-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .stage-timeline-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .stage-tick {
+      min-height: 44px;
+      padding: var(--space-xs);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .stage-tick.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .stage-tick:hover:not(.is-active) {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .steps {
+      padding: 20vh 0 28vh;
+    }
+    .step {
+      min-height: 68vh;
+      display: grid;
+      align-content: center;
+    }
+    .step-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      opacity: 0.48;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), box-shadow var(--dur-long) var(--ease-out);
+    }
+    .step.is-active .step-card {
+      opacity: 1;
+      transform: none;
+      box-shadow: inset 4px 0 0 var(--primary-container);
+    }
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .step-card h3 {
+      margin-bottom: var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    /* Section 3: Causal Diagram + Timeline Matrix */
+    .split-visuals {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .diagram-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+    }
+
+    .timeline-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .timeline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .timeline-svg-box {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--section-rule);
+      border-bottom: var(--card-border);
+      padding: var(--space-md) 0;
+    }
+    .timeline-svg-box svg {
+      display: block;
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+    }
+    .timeline-readout {
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      min-height: 84px;
+    }
+
+    /* Section 4: Ethnic Groups Explorer */
+    .explorer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .compare-selectors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .select-input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-xl) var(--space-xs) var(--space-md);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+    }
+
+    .compare-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: var(--section-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-md);
+    }
+    .compare-table th, .compare-table td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+    .compare-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      border-bottom: var(--section-rule);
+      background: var(--surface-container);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+      display: flex;
+    }
+    .ethnic-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+    .ethnic-card.is-selected {
+      box-shadow: inset 0 3px 0 var(--primary-container);
+      background: var(--surface-container-low);
+    }
+    .ethnic-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+    }
+    .ethnic-sub {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+    .ethnic-facts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xs);
+      font-size: 0.92rem;
+    }
+    @container (min-width: 380px) {
+      .ethnic-facts {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-sm);
+      }
+    }
+    .fact-kv {
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .fact-k {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .fact-v {
+      font-weight: 600;
+      color: var(--on-surface);
+      font-size: 0.88rem;
+    }
+    .milestone-list {
+      margin: var(--space-xs) 0 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.92rem;
+    }
+
+    /* Section 5: 11-Chapter Book Overview */
+    .book-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .search-input {
+      min-height: 44px;
+      min-width: 240px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .book-table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    .book-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    .book-table th, .book-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+    .book-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+    }
+    .book-table tr.is-ch1 {
+      background: var(--tag-bg);
+    }
+    .book-table tr.is-ch1 td:first-child {
+      border-left: 4px solid var(--primary-container);
+    }
+
+    /* Collapsible secondary notes */
+    details.note-drawer {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.note-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    details.note-drawer[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-xs);
+    }
+
+    /* Reveal animation */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 900px) {
+      .geo-grid {
+        grid-template-columns: 1fr;
+      }
+      .scrolly {
+        grid-template-columns: 1fr;
+      }
+      .scrolly-graphic {
+        height: auto;
+        min-height: 460px;
+        top: 0;
+      }
+      .steps {
+        padding: var(--space-md) 0 var(--space-xl);
+      }
+      .step {
+        min-height: auto;
+        margin-bottom: var(--space-md);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      #balkan-geo-map {
+        height: 380px;
+        min-height: 380px;
+      }
+      .stage-timeline-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .search-input {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+      }
+      .step-card {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- OPENING DOSSIER HERO -->
+    <header>
+      <div class="chapter-ribbon" aria-label="全書十一章單元進度條">
+        <span class="dossier-meta">《南斯拉夫》全書十一章互動網頁系列 · 第一章預覽</span>
+        <div class="chapter-dots" id="chapter-dots">
+          <span class="ch-dot is-current" aria-current="page">01 地理與起源</span>
+          <a class="ch-dot" href="#book-overview" title="查看第02至11章預覽綱要">02–11 後續章節索引</a>
+        </div>
+      </div>
+
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">第一章專題導覽</span>
+          <span class="dossier-meta">時期：遠古 ～ 19 世紀末</span>
+        </div>
+        <span class="dossier-meta">圖文敘事 · 空間地圖 · 民族時序</span>
+      </div>
+
+      <h1>巴爾幹半島自然地理和民族起源</h1>
+      <p class="standfirst">
+        處於歐、亞、非三大洲的交通樞紐，六大海與陡峭山系交織出看似矛盾的雙重命運：地理開放性帶來古典文明與無休止的列強競逐，而破碎地形則長期助長族群分化與獨立意識。
+      </p>
+
+      <div class="metrics-grid">
+        <div class="figure-card metric-card">
+          <div class="metric-top">
+            <span class="index-num">01</span>
+            <span class="tag tag-slate">半島規模</span>
+          </div>
+          <div class="metric-value">50.5 萬 km²</div>
+          <div class="metric-desc">地形以喀斯特石灰岩山地與古老山叢為主，氣候介於西歐海洋性與東歐大陸性過渡帶。</div>
+        </div>
+
+        <div class="figure-card metric-card">
+          <div class="metric-top">
+            <span class="index-num">02</span>
+            <span class="tag">戰略水道</span>
+          </div>
+          <div class="metric-value">6 大海 · 2 海峽</div>
+          <div class="metric-desc">環抱亞得里亞至黑海等六大海，東部博斯普魯斯與達達尼爾海峽扼守黑海通往地中海咽喉。</div>
+        </div>
+
+        <div class="figure-card metric-card">
+          <div class="metric-top">
+            <span class="index-num">03</span>
+            <span class="tag tag-pine">關鍵遷徙</span>
+          </div>
+          <div class="metric-value">西元 6–7 世紀</div>
+          <div class="metric-desc">斯拉夫人大規模南遷，同化色雷斯與伊利里亞原住部族，奠定南希臘、西阿、東北羅、廣大斯拉夫人的格局。</div>
+        </div>
+
+        <div class="figure-card metric-card">
+          <div class="metric-top">
+            <span class="index-num">04</span>
+            <span class="tag tag-brick">族群譜系</span>
+          </div>
+          <div class="metric-value">8 大主要民族</div>
+          <div class="metric-desc">梳理阿爾巴尼亞、保加爾與塞、克、斯、波黑、黑山、馬其頓等族的早期國家與歸屬演變。</div>
+        </div>
+      </div>
+
+      <nav class="jump-nav" aria-label="章節段落導覽">
+        <a class="jump-link" href="#sec-geography">01 自然地理與兩種界說</a>
+        <a class="jump-link" href="#sec-history">02 古代史與南遷動態地圖</a>
+        <a class="jump-link" href="#sec-mechanism">03 地形分化機制與演變時序</a>
+        <a class="jump-link" href="#sec-peoples">04 八大民族起源探索與對照</a>
+        <a class="jump-link" href="#book-overview">05 全書十一章總覽</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: NATURAL GEOGRAPHY & INTERACTIVE VECTOR MAP -->
+    <section id="sec-geography" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">01 · 第一節</span>
+          <span class="dossier-meta">名稱由來、界定範圍與山海結構</span>
+        </div>
+        <span class="dossier-meta">互動向量地圖（Natural Earth 50m）</span>
+      </div>
+
+      <h2>「多山之地」與歐亞門戶：兩種地理界說與山海阻隔</h2>
+      <p>
+        「巴爾幹」（Balkan）源自土耳其語對保加利亞一座山脈的稱呼，原意為「森林覆蓋的山脈」或「多山」。學者與地緣政治分析對此區域的邊界向來有「核心說」與「東南歐說」兩種視角；無論採哪種劃分，其多山且臨海的地形都是理解後來所有歷史衝突的起點。
+      </p>
+
+      <div class="geo-grid">
+        <div class="map-shell">
+          <div class="btn-group" role="group" aria-label="地圖圖層切換">
+            <button type="button" class="btn is-active" id="btn-map-core" aria-pressed="true" onclick="setMapMode('core')">
+              狹義「核心說」版圖
+            </button>
+            <button type="button" class="btn" id="btn-map-broad" aria-pressed="false" onclick="setMapMode('broad')">
+              廣義「東南歐說」版圖
+            </button>
+            <button type="button" class="btn" id="btn-map-terrain" aria-pressed="false" onclick="setMapMode('terrain')">
+              山脈、河界與海峽結構
+            </button>
+          </div>
+
+          <div id="balkan-geo-map" role="region" aria-label="巴爾幹半島地理範圍與地形向量互動地圖"></div>
+
+          <div class="map-legend" id="map-legend">
+            <span class="legend-item"><i class="swatch swatch-core"></i>核心說涵蓋範圍</span>
+            <span class="legend-item"><i class="swatch swatch-broad"></i>東南歐說擴展區域</span>
+            <span class="legend-item"><i class="swatch swatch-mountain"></i>主要山系脊線</span>
+            <span class="legend-item"><i class="swatch swatch-muted"></i>周邊歐亞鄰國</span>
+          </div>
+        </div>
+
+        <div class="geo-panel">
+          <div class="figure-card geo-mode-detail" id="geo-mode-readout">
+            <!-- Populated by setMapMode() -->
+          </div>
+
+          <div class="figure-card">
+            <h3>關鍵地形與氣候特徵</h3>
+            <ul class="fact-list">
+              <li>
+                <span class="index-num">西</span>
+                <div><strong>迪納拉—品都斯山系：</strong>具典型的石灰岩喀斯特地形，分布乾燥裸露的高原與深邃峽谷，大幅阻隔亞得里亞海沿岸與內陸往來。</div>
+              </li>
+              <li>
+                <span class="index-num">中東</span>
+                <div><strong>喀爾巴阡—老山山脈：</strong>其間夾雜古老的羅多彼山脈與馬其頓山叢，將半島切分為多個相對封閉的盆地與谷地。</div>
+              </li>
+              <li>
+                <span class="index-num">水文</span>
+                <div><strong>薩瓦河、多瑙河與六大海：</strong>水利資源豐富；東北與東南方臨黑海、馬摩拉海、愛琴海、地中海、愛奧尼亞海與亞得里亞海。</div>
+              </li>
+              <li>
+                <span class="index-num">氣候</span>
+                <div><strong>雙重氣候過渡帶：</strong>處於西歐海洋性氣候與東歐大陸性氣候的交界過渡地帶。</div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="aside-box">
+            <strong>地理對歷史的悖論：</strong>群山與海洋並未阻斷外部世界的接觸，反而讓巴爾幹成為連結歐亞的橋樑與歐洲東南方門戶；然而正因戰略價值極高，這片土地長期淪為大國角力與無休止衝突的中心，導致它雖擁有輝煌的古代文明，至今卻仍是歐洲相對落後的地區。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STICKY SCROLLYTELLING ANCIENT HISTORY & MIGRATIONS -->
+    <section id="sec-history" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">02 · 第二節與第三節前半</span>
+          <span class="dossier-meta">前 8 世紀 ～ 19 世紀末空間演進</span>
+        </div>
+        <span class="dossier-meta">捲動驅動歷史地圖</span>
+      </div>
+
+      <h2>從古典城邦到斯拉夫南遷：六個決定半島面貌的歷史節點</h2>
+      <p>
+        捲動右側（行動版為下方）的歷史敘事卡片，左側演進地圖將同步呈現各時期的文明擴散路線、帝國邊界與西元 6–7 世紀民族大遷徙後的人口置換格局。
+      </p>
+
+      <div class="scrolly">
+        <figure class="scrolly-graphic">
+          <div class="scrolly-stage">
+            <div class="stage-header">
+              <div>
+                <span class="stage-era" id="stage-era-label">前 8 – 前 6 世紀</span>
+                <h3 id="stage-title-label">希臘殖民與愛琴文明擴散</h3>
+              </div>
+              <span class="index-num" id="stage-step-count">01 / 06</span>
+            </div>
+
+            <div class="stage-svg-wrap" id="stage-svg-wrap">
+              <!-- Persistent evolving SVG built once in buildGraphic() -->
+            </div>
+
+            <div class="stage-timeline-bar" id="stage-timeline-bar">
+              <!-- 6 interactive tick buttons built in JS -->
+            </div>
+
+            <p id="stage-caption" style="font-size:0.9rem; color:var(--on-surface-variant); margin:0;">
+              南端希臘與克里特島米諾斯文明率先登場，城邦制度與工藝隨殖民航線傳入巴爾幹。
+            </p>
+          </div>
+        </figure>
+
+        <div class="steps" id="scrolly-steps">
+          <!-- 6 narrative beats injected cleanly via JS from STEPS array -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: GEOGRAPHIC MECHANISM & ETHNIC TIMELINE MATRIX -->
+    <section id="sec-mechanism" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">03 · 地理因果與時序對照</span>
+          <span class="dossier-meta">地形如何放大族群差異</span>
+        </div>
+        <span class="dossier-meta">結構圖解 ＋ 多軌時序圖</span>
+      </div>
+
+      <h2>為何同為斯拉夫人卻長期分化？地形屏障與演變時距</h2>
+
+      <div class="split-visuals">
+        <div class="figure-card">
+          <h3>雙重地理機制：外部開放與內部割裂</h3>
+          <p style="color:var(--on-surface-variant); font-size:0.95rem;">
+            下圖拆解第一章揭示的核心地理邏輯：同一組山海條件，對外製造了列強爭奪的通道，對內卻築起難以整合的物理高牆。
+          </p>
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="巴爾幹自然地理雙重影響機制示意圖">
+              <defs>
+                <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)"/>
+                </marker>
+              </defs>
+
+              <!-- Top Row: External Bridge -->
+              <rect x="16" y="20" width="210" height="104" rx="6" fill="var(--surface-container)" stroke="var(--secondary)" stroke-width="1.5"/>
+              <text x="32" y="48" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--secondary)">外部區位優勢</text>
+              <text x="32" y="74" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">歐亞非樞紐與雙海峽</text>
+              <text x="32" y="96" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">博斯普魯斯與達達尼爾海峽</text>
+              <text x="32" y="113" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">扼守黑海通往地中海咽喉</text>
+
+              <line x1="226" y1="72" x2="292" y2="72" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+
+              <rect x="302" y="20" width="265" height="104" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+              <text x="318" y="48" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--data-4)">帝國輪番競逐</text>
+              <text x="318" y="74" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">希臘、羅馬、鄂圖曼與奧匈</text>
+              <text x="318" y="96" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">群山海洋未阻斷外力介入，反成</text>
+              <text x="318" y="113" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">兵家必爭之戰略門戶與橋樑</text>
+
+              <line x1="567" y1="72" x2="633" y2="72" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+
+              <rect x="643" y="20" width="260" height="104" rx="6" fill="var(--tag-brick-bg)" stroke="var(--data-4)" stroke-width="1.5"/>
+              <text x="659" y="48" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--data-4)">歷史結果 A</text>
+              <text x="659" y="74" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">輝煌古文明卻長陷戰火</text>
+              <text x="659" y="96" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">長期淪為無休止衝突的中心，</text>
+              <text x="659" y="113" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">至今仍屬歐洲相對落後地區</text>
+
+              <!-- Bottom Row: Internal Fragmentation -->
+              <rect x="16" y="158" width="210" height="110" rx="6" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"/>
+              <text x="32" y="186" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--tertiary)">內部地形結構</text>
+              <text x="32" y="212" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">喀斯特山地與深邃峽谷</text>
+              <text x="32" y="234" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">迪納拉—品都斯、喀爾巴阡、</text>
+              <text x="32" y="251" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">羅多彼山脈切割陸地交通</text>
+
+              <line x1="226" y1="213" x2="292" y2="213" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+
+              <rect x="302" y="158" width="265" height="110" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+              <text x="318" y="186" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--data-3)">管轄與融合障礙</text>
+              <text x="318" y="212" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">不利居民融合與統一政權</text>
+              <text x="318" y="234" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">斯拉夫各支系與阿爾巴尼亞人</text>
+              <text x="318" y="251" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">在山谷或邊區各自保存語言習俗</text>
+
+              <line x1="567" y1="213" x2="633" y2="213" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-ink)"/>
+
+              <rect x="643" y="158" width="260" height="110" rx="6" fill="var(--tag-bg)" stroke="var(--data-2)" stroke-width="1.5"/>
+              <text x="659" y="186" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--tertiary)">歷史結果 B</text>
+              <text x="659" y="212" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">民族分裂傾向與宗教分殊</text>
+              <text x="659" y="234" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">黑山免於完全征服、馬其頓成</text>
+              <text x="659" y="251" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">多國交錯爭議地，埋下戰火伏筆</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="figure-card timeline-matrix">
+          <div class="timeline-controls">
+            <div>
+              <h3>八大主要民族早期演變時序圖（西元 600 ～ 1912 年）</h3>
+              <p style="color:var(--on-surface-variant); font-size:0.92rem; margin:0;">
+                點選時間軸上的任何事件節點，查看該民族在古代建國、宗教歸屬或列強條約下的關鍵轉折。
+              </p>
+            </div>
+            <div class="map-legend">
+              <span class="legend-item"><i class="swatch" style="background:var(--data-1);"></i>東正教文化脈絡</span>
+              <span class="legend-item"><i class="swatch" style="background:var(--data-3);"></i>天主教／奧匈脈絡</span>
+              <span class="legend-item"><i class="swatch" style="background:var(--data-2);"></i>多教派／伊斯蘭交會</span>
+              <span class="legend-item"><i class="swatch" style="background:var(--data-4);"></i>鄂圖曼長期直轄／爭議</span>
+            </div>
+          </div>
+
+          <div class="timeline-svg-box" id="ethnic-timeline-box">
+            <!-- Interactive SVG Timeline rendered by JS -->
+          </div>
+
+          <div class="timeline-readout" id="timeline-readout">
+            <span class="index-num">時序節點詳情</span>
+            <p style="margin-top:var(--space-xs); margin-bottom:0;">
+              點擊上方任何圓點標記，即可檢視該事件在第一章中的歷史脈絡。預設顯示：<strong>1389 年科索沃戰役後，黑山成為塞人避難所與未被土國完全征服之地。</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: EIGHT PEOPLES EXPLORER & SIDE-BY-SIDE COMPARISON -->
+    <section id="sec-peoples" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">04 · 第三節詳解</span>
+          <span class="dossier-meta">南斯拉夫與鄰近主要民族形成背景</span>
+        </div>
+        <span class="dossier-meta">分類篩選 ＋ 雙族並排對照</span>
+      </div>
+
+      <h2>巴爾幹八大主要民族：早期形成、宗教歸屬與王國興衰</h2>
+      <p>
+        第一章第三節逐一追溯了八個塑造近代巴爾幹版圖的主要民族。使用下方篩選鈕按文化／政治歸屬檢視，或啟用「雙族並排對照」比較任兩支族群的起源差異。
+      </p>
+
+      <div class="explorer-toolbar">
+        <div class="btn-group" role="group" aria-label="民族分類篩選">
+          <button type="button" class="btn is-active" data-filter="all" aria-pressed="true" onclick="filterPeoples('all', this)">全部（8）</button>
+          <button type="button" class="btn" data-filter="yugoslav" aria-pressed="false" onclick="filterPeoples('yugoslav', this)">前南斯拉夫六主體族（6）</button>
+          <button type="button" class="btn" data-filter="neighbor" aria-pressed="false" onclick="filterPeoples('neighbor', this)">非南斯拉夫鄰族（2）</button>
+          <button type="button" class="btn" data-filter="habsburg" aria-pressed="false" onclick="filterPeoples('habsburg', this)">奧匈／天主教影響（3）</button>
+          <button type="button" class="btn" data-filter="ottoman" aria-pressed="false" onclick="filterPeoples('ottoman', this)">鄂圖曼深層影響（6）</button>
+        </div>
+
+        <div class="compare-selectors">
+          <div class="field-group">
+            <label for="compare-a">對照民族 A</label>
+            <select id="compare-a" class="select-input" onchange="updateComparison()"></select>
+          </div>
+          <div class="field-group">
+            <label for="compare-b">對照民族 B</label>
+            <select id="compare-b" class="select-input" onchange="updateComparison()"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-panel" id="compare-panel" aria-live="polite">
+        <!-- Populated by updateComparison() -->
+      </div>
+
+      <div class="card-grid" id="peoples-grid">
+        <!-- 8 ethnic profile cards populated by renderPeoples() -->
+      </div>
+    </section>
+
+    <!-- SECTION 5: BOOK CONTEXT (ALL 11 CHAPTERS) -->
+    <section id="book-overview" class="reveal-section">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">05 · 全書脈絡座標</span>
+          <span class="dossier-meta">《南斯拉夫》全書十一章時間軸對照</span>
+        </div>
+        <span class="dossier-meta">第一章在全書中的歷史位置</span>
+      </div>
+
+      <h2>從山海起源到歐洲化：第一章如何開啟全書十一章歷史長卷</h2>
+      <p>
+        全書核心脈絡指出，巴爾幹與南斯拉夫的命運始終受制於「地理樞紐＋兩大帝國分治（羅馬／拜占庭、奧匈／鄂圖曼）所刻下的宗教文化斷層」。下表匯整全書十一章的歷史演進，供預習後續十章或報告彙整時快速對照。
+      </p>
+
+      <div class="book-controls">
+        <div class="field-group">
+          <label for="chapter-search">關鍵字篩選章節（例如：科索沃、狄托、1878、柏林、解體）</label>
+          <input type="search" id="chapter-search" class="search-input" placeholder="輸入時期、事件或民族…" oninput="filterChapters(this.value)">
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn is-active" id="btn-era-all" onclick="filterChapterEra('all', this)">全部 11 章</button>
+          <button type="button" class="btn" id="btn-era-pre" onclick="filterChapterEra('pre', this)">古代至二戰（第1–6章）</button>
+          <button type="button" class="btn" id="btn-era-mod" onclick="filterChapterEra('mod', this)">共黨、解體至民主化（第7–11章）</button>
+        </div>
+      </div>
+
+      <div class="book-table-wrap">
+        <table class="book-table">
+          <thead>
+            <tr>
+              <th style="width:92px;">章節</th>
+              <th style="width:200px;">主題</th>
+              <th style="width:140px;">核心時期</th>
+              <th style="width:280px;">關鍵時間點與歷史事件</th>
+              <th>核心重點摘要</th>
+            </tr>
+          </thead>
+          <tbody id="book-table-body">
+            <!-- Populated by renderChapters() -->
+          </tbody>
+        </table>
+      </div>
+
+      <details class="note-drawer" style="margin-top:var(--space-lg);">
+        <summary>
+          <span>專有名詞與資料來源說明（第一章延伸閱讀備忘）</span>
+          <span class="index-num">展開／收合</span>
+        </summary>
+        <div style="font-size:0.92rem; color:var(--on-surface-variant); display:grid; gap:var(--space-sm);">
+          <p><strong>文本來源：</strong>依據《南斯拉夫》全書筆記（含〈南斯拉夫史綱〉十一章總表與〈巴爾幹半島史〉第一章完整筆記），保留原書譯名體系（如斯洛文尼亞、克羅埃西亞、波士尼亞—黑塞哥維那、黑山／蒙特內哥羅、史蒂芬．尼曼亞、史蒂芬．杜山、包歌米爾教派）。</p>
+          <p><strong>地理圖資：</strong>互動向量地圖邊界採用 Natural Earth（50m 比例尺，public domain）透過 TopoJSON 繪製，疊加薩瓦河、多瑙河、主要山系與六大海標示。</p>
+        </div>
+      </details>
+    </section>
+
+    <footer style="border-top: var(--section-rule); padding-top: var(--space-md); padding-bottom: var(--space-xl); display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-md); font-size:0.85rem; color:var(--on-surface-variant);">
+      <span>《南斯拉夫》互動專題導覽 · 第 01 章：巴爾幹半島自然地理和民族起源</span>
+      <span class="index-num">Natural Earth Vector Geometry · Self-Contained Monograph</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // Helper to read CSS custom properties from :root (no inline hex in JS)
+    function token(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 1: INTERACTIVE LEAFLET VECTOR MAP (Natural Earth 50m)
+    // -------------------------------------------------------------------------
+    const MAP_MODES = {
+      core: {
+        badge: `模式 01 · 狹義「核心說」`,
+        title: `薩瓦河、多瑙河與六大海包圍的地理核心`,
+        body: `以北方的薩瓦河（Sava）與多瑙河（Danube）為陸界，東南西三面以亞得里亞海、愛奧尼亞海、地中海、愛琴海、馬摩拉海與黑海等六大海為界。涵蓋阿爾巴尼亞、保加利亞、希臘全境、前南斯拉夫大部（斯洛文尼亞、克羅埃西亞、波黑、塞爾維亞、黑山、馬其頓）、羅馬尼亞多布羅加地區及土耳其歐洲部分。`,
+        highlights: [`阿爾巴尼亞、保加利亞、希臘全境`, `前南斯拉夫諸邦（塞、克、斯、波黑、黑山、馬其頓）`, `羅馬尼亞多布羅加地區與土耳其歐洲部分`]
+      },
+      broad: {
+        badge: `模式 02 · 廣義「東南歐說」`,
+        title: `向多瑙河流域與地中海東部延伸的泛東南歐區`,
+        body: `在文化、經濟與歷史互動的脈絡下，部分學者採用較寬廣的「東南歐說」，除核心巴爾幹諸國之外，進一步納入多瑙河中下游的匈牙利與羅馬尼亞全境、小亞細亞（土耳其亞洲部分），以及地中海東部的塞浦路斯。`,
+        highlights: [`多瑙河流域完整納入：匈牙利、羅馬尼亞`, `小亞細亞半島（土耳其全境）`, `東地中海戰略島嶼：塞浦路斯`]
+      },
+      terrain: {
+        badge: `模式 03 · 山地骨架與戰略海峽`,
+        title: `三大山系切割內陸，雙海峽扼守黑海咽喉`,
+        body: `西部迪納拉—品都斯山系呈現乾燥裸露的石灰岩喀斯特高原與深邃峽谷；中東部為喀爾巴阡—老山山脈，夾雜古老的羅多彼山脈與馬其頓山叢。東部博斯普魯斯與達達尼爾海峽則控制黑海通往地中海的唯一水道，決定半島千年的地緣博弈。`,
+        highlights: [`西部：迪納拉—品都斯喀斯特山系`, `中東部：喀爾巴阡—老山、羅多彼與馬其頓山叢`, `海上咽喉：博斯普魯斯海峽與達達尼爾海峽`]
+      }
+    };
+
+    // Normalize country names from world-atlas countries-50m.json
+    const CORE_COUNTRIES = new Set([
+      `Albania`, `Bulgaria`, `Greece`, `Slovenia`, `Croatia`,
+      `Bosnia and Herz.`, `Bosnia and Herzegovina`, `Serbia`,
+      `Montenegro`, `Macedonia`, `North Macedonia`, `Kosovo`
+    ]);
+    const PARTIAL_CORE_COUNTRIES = new Set([`Romania`, `Turkey`]);
+    const BROAD_EXTRA_COUNTRIES = new Set([`Hungary`, `Romania`, `Turkey`, `Cyprus`]);
+
+    let geoMap = null;
+    let geoJsonLayer = null;
+    let overlayLayerGroup = null;
+    let currentMapMode = `core`;
+
+    function initBalkanMap() {
+      const mapEl = document.getElementById(`balkan-geo-map`);
+      if (!mapEl || typeof L === `undefined` || typeof topojson === `undefined`) {
+        if (mapEl) {
+          mapEl.innerHTML = `<div style="padding:2rem; color:var(--on-surface-variant);">地圖資料載入中或離線狀態，請參考右側地理說明與下方向量示意圖。</div>`;
+        }
+        return;
+      }
+
+      geoMap = L.map(`balkan-geo-map`, {
+        center: [42.6, 21.8],
+        zoom: 5,
+        minZoom: 4,
+        maxZoom: 7,
+        scrollWheelZoom: false
+      });
+
+      geoMap.attributionControl.addAttribution(`Boundaries: Natural Earth (public domain)`);
+      overlayLayerGroup = L.layerGroup().addTo(geoMap);
+
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(r => r.json())
+        .then(topo => {
+          const geo = topojson.feature(topo, topo.objects.countries);
+          geoJsonLayer = L.geoJSON(geo, {
+            style: feature => getCountryStyle(feature, currentMapMode),
+            onEachFeature: (feature, layer) => {
+              const name = feature.properties && feature.properties.name ? feature.properties.name : `Unknown`;
+              const zhLabel = translateCountryName(name);
+              layer.bindTooltip(`<strong>${zhLabel}</strong><br><span style="font-size:0.8em;">${describeCountryRole(name)}</span>`, {
+                sticky: true
+              });
+            }
+          }).addTo(geoMap);
+
+          drawMapOverlays(currentMapMode);
+          geoMap.invalidateSize();
+        })
+        .catch(() => {
+          drawMapOverlays(currentMapMode);
+        });
+    }
+
+    function translateCountryName(name) {
+      const dict = {
+        'Albania': `阿爾巴尼亞（核心說）`,
+        'Bulgaria': `保加利亞（核心說）`,
+        'Greece': `希臘（核心說）`,
+        'Slovenia': `斯洛文尼亞（前南斯拉夫）`,
+        'Croatia': `克羅埃西亞（前南斯拉夫）`,
+        'Bosnia and Herz.': `波士尼亞—黑塞哥維那（前南斯拉夫）`,
+        'Bosnia and Herzegovina': `波士尼亞—黑塞哥維那（前南斯拉夫）`,
+        'Serbia': `塞爾維亞（前南斯拉夫）`,
+        'Montenegro': `黑山／蒙特內哥羅（前南斯拉夫）`,
+        'Macedonia': `馬其頓（前南斯拉夫）`,
+        'North Macedonia': `馬其頓（前南斯拉夫）`,
+        'Kosovo': `科索沃`,
+        'Romania': `羅馬尼亞（多布羅加屬核心說；全境屬東南歐說）`,
+        'Turkey': `土耳其（歐洲部屬核心說；小亞細亞屬東南歐說）`,
+        'Hungary': `匈牙利（多瑙河流域／東南歐說）`,
+        'Cyprus': `塞浦路斯（東地中海／東南歐說）`,
+        'Italy': `義大利（亞得里亞海對岸）`,
+        'Austria': `奧地利（阿爾卑斯北鄰）`
+      };
+      return dict[name] || name;
+    }
+
+    function describeCountryRole(name) {
+      if (CORE_COUNTRIES.has(name)) return `巴爾幹半島核心說涵蓋國`;
+      if (PARTIAL_CORE_COUNTRIES.has(name)) return `部分領土屬核心說，全境納入東南歐說`;
+      if (BROAD_EXTRA_COUNTRIES.has(name)) return `廣義「東南歐說」延伸範圍`;
+      return `周邊鄰國`;
+    }
+
+    function getCountryStyle(feature, mode) {
+      const name = feature.properties && feature.properties.name ? feature.properties.name : ``;
+      const borderCol = token(`--outline-variant`);
+      const borderStrong = token(`--on-surface`);
+      const coreFill = token(`--map-land-core`);
+      const broadFill = token(`--map-land-broad`);
+      const mutedFill = token(`--map-land-muted`);
+      const terrainFill = token(`--surface-container`);
+
+      if (mode === `core`) {
+        if (CORE_COUNTRIES.has(name)) {
+          return { fillColor: coreFill, fillOpacity: 0.88, color: borderStrong, weight: 1.1 };
+        }
+        if (PARTIAL_CORE_COUNTRIES.has(name)) {
+          return { fillColor: coreFill, fillOpacity: 0.42, color: borderStrong, weight: 1 };
+        }
+        return { fillColor: mutedFill, fillOpacity: 0.9, color: borderCol, weight: 0.7 };
+      }
+
+      if (mode === `broad`) {
+        if (CORE_COUNTRIES.has(name)) {
+          return { fillColor: coreFill, fillOpacity: 0.85, color: borderStrong, weight: 1 };
+        }
+        if (BROAD_EXTRA_COUNTRIES.has(name)) {
+          return { fillColor: broadFill, fillOpacity: 0.72, color: borderStrong, weight: 1 };
+        }
+        return { fillColor: mutedFill, fillOpacity: 0.85, color: borderCol, weight: 0.7 };
+      }
+
+      // terrain mode
+      if (CORE_COUNTRIES.has(name) || PARTIAL_CORE_COUNTRIES.has(name)) {
+        return { fillColor: terrainFill, fillOpacity: 0.95, color: borderCol, weight: 0.9 };
+      }
+      return { fillColor: mutedFill, fillOpacity: 0.7, color: borderCol, weight: 0.6 };
+    }
+
+    function drawMapOverlays(mode) {
+      if (!overlayLayerGroup || typeof L === `undefined`) return;
+      overlayLayerGroup.clearLayers();
+
+      const riverColor = token(`--map-river`);
+      const mountainColor = token(`--map-mountain`);
+      const accentColor = token(`--data-4`);
+      const inkColor = token(`--on-surface`);
+      const cardBg = token(`--surface-container-low`);
+
+      // Sava - Danube northern river boundary (shown in core and terrain modes)
+      if (mode === `core` || mode === `terrain`) {
+        const savaDanube = [
+          [46.05, 14.5], [45.8, 16.0], [45.15, 18.0], [44.82, 20.46],
+          [44.65, 22.5], [43.8, 24.5], [43.9, 26.0], [44.2, 27.9], [45.2, 29.5]
+        ];
+        L.polyline(savaDanube, {
+          color: riverColor, weight: 3, dashArray: `6 4`
+        }).bindTooltip(`薩瓦河—多瑙河界線（巴爾幹北界）`).addTo(overlayLayerGroup);
+      }
+
+      // Seas & Straits markers
+      const seaMarkers = [
+        { name: `亞得里亞海`, coords: [42.6, 15.6] },
+        { name: `愛奧尼亞海`, coords: [38.2, 19.2] },
+        { name: `愛琴海`, coords: [38.8, 25.0] },
+        { name: `黑海`, coords: [43.3, 30.2] },
+        { name: `馬摩拉海`, coords: [40.7, 28.1] },
+        { name: `地中海`, coords: [35.3, 21.8] }
+      ];
+
+      seaMarkers.forEach(s => {
+        L.circleMarker(s.coords, {
+          radius: 4, color: riverColor, fillColor: cardBg, fillOpacity: 1, weight: 1.5
+        }).bindTooltip(s.name).addTo(overlayLayerGroup);
+      });
+
+      // Bosporus & Dardanelles straits
+      L.circleMarker([41.12, 29.07], {
+        radius: 7, color: accentColor, fillColor: token(`--primary-container`), fillOpacity: 1, weight: 2
+      }).bindPopup(`<strong>博斯普魯斯海峽</strong><br>扼守黑海通往馬摩拉海的戰略咽喉。`).addTo(overlayLayerGroup);
+
+      L.circleMarker([40.2, 26.4], {
+        radius: 7, color: accentColor, fillColor: token(`--primary-container`), fillOpacity: 1, weight: 2
+      }).bindPopup(`<strong>達達尼爾海峽</strong><br>連結馬摩拉海與愛琴海／地中海。`).addTo(overlayLayerGroup);
+
+      // Mountain ranges in terrain mode
+      if (mode === `terrain`) {
+        const ranges = [
+          {
+            label: `迪納拉—品都斯山系（石灰岩喀斯特高原與深谷）`,
+            pts: [[45.6, 14.8], [44.2, 16.5], [43.1, 18.2], [42.2, 19.4], [40.8, 20.6], [39.3, 21.4]]
+          },
+          {
+            label: `喀爾巴阡—老山山脈（巴爾幹山脈）`,
+            pts: [[45.4, 25.5], [44.8, 22.8], [43.5, 22.6], [42.8, 24.4], [42.7, 27.2]]
+          },
+          {
+            label: `羅多彼山脈與馬其頓山叢`,
+            pts: [[42.1, 21.5], [41.7, 23.4], [41.5, 25.2]]
+          }
+        ];
+        ranges.forEach(r => {
+          L.polyline(r.pts, {
+            color: mountainColor, weight: 5, opacity: 0.88
+          }).bindTooltip(r.label, { sticky: true }).addTo(overlayLayerGroup);
+        });
+      }
+
+      if (mode === `broad`) {
+        geoMap.setView([41.8, 23.5], 4);
+      } else {
+        geoMap.setView([42.6, 21.8], 5);
+      }
+      // Re-emphasize label contrast
+      void inkColor;
+    }
+
+    function setMapMode(mode) {
+      currentMapMode = mode;
+      [`core`, `broad`, `terrain`].forEach(m => {
+        const btn = document.getElementById(`btn-map-${m}`);
+        if (btn) {
+          const active = m === mode;
+          btn.classList.toggle(`is-active`, active);
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        }
+      });
+
+      if (geoJsonLayer) {
+        geoJsonLayer.setStyle(feature => getCountryStyle(feature, mode));
+      }
+      drawMapOverlays(mode);
+
+      const readout = document.getElementById(`geo-mode-readout`);
+      const info = MAP_MODES[mode];
+      if (readout && info) {
+        readout.innerHTML = `
+          <span class="tag">${info.badge}</span>
+          <h3 style="margin-top:var(--space-xs); margin-bottom:var(--space-xs);">${info.title}</h3>
+          <p style="font-size:0.94rem; margin-bottom:var(--space-sm);">${info.body}</p>
+          <ul style="margin:0; padding-left:1.1rem; font-size:0.88rem; color:var(--on-surface-variant);">
+            ${info.highlights.map(h => `<li>${h}</li>`).join(``)}
+          </ul>
+        `;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 2: STICKY SCROLLYTELLING (6 HISTORICAL BEATS)
+    // -------------------------------------------------------------------------
+    const STEPS = [
+      {
+        era: `前 8 – 前 6 世紀`,
+        short: `前8世紀`,
+        title: `希臘海外殖民與愛琴文明的先行傳入`,
+        body: `南端的希臘是人類古代文明的搖籃之一，克里特島曾出現海洋型的米諾斯文明。西元前 8 至前 6 世紀，希臘人向地中海東部與黑海沿岸殖民擴張，並延伸至亞得里亞海岸，將城邦制度、貨幣、冶鐵、製陶與組織政府的方式傳入巴爾幹，使當地伊利里亞與色雷斯土著逐步邁向文明。`,
+        caption: `殖民航線從愛琴海沿著海岸與黑海西岸推進，城邦工藝與貿易網絡首度串連巴爾幹周邊。`
+      },
+      {
+        era: `西元前 338 年`,
+        short: `前338年`,
+        title: `馬其頓王國崛起與亞歷山大東征`,
+        body: `經歷波希戰爭與希臘城邦長期內戰後，北方馬其頓王國在菲力普二世的軍事與政治改革下迅速崛起，於西元前 338 年擊敗希臘聯軍並控制全希臘及巴爾幹其他地區。其子亞歷山大大帝隨後大舉東征，擊潰波斯帝國並將版圖一路推進至印度河流域，使希臘化文化席捲歐亞。`,
+        caption: `馬其頓成為控制全希臘與巴爾幹腹地的強權，並透過亞歷山大東征打通跨洲帝國通道。`
+      },
+      {
+        era: `前 168 年 – 西元 1 世紀`,
+        short: `前168–1C`,
+        title: `羅馬帝國全面佔領與「拉丁化」改造`,
+        body: `西元前 168 年羅馬征服馬其頓，至西元 1 世紀羅馬已從北方全面攻佔巴爾幹半島。羅馬人在當地大興土木、修建城市與莊園，並透過奴隸制與移民通婚大力推動「拉丁化（羅馬化）」，使拉丁語成為通用語言，讓巴爾幹半島徹底跨出原始部落狀態。`,
+        caption: `羅馬行省大道、城市與拉丁語體系覆蓋巴爾幹全境，為日後東西文化分界埋下先聲。`
+      },
+      {
+        era: `西元 3 – 7 世紀`,
+        short: `6–7世紀`,
+        title: `歐亞民族大遷徙與斯拉夫人大規模南遷`,
+        body: `西元 3 世紀匈奴人與 6 世紀阿瓦爾人先後推動由東向西的民族大遷徙。影響最深遠的是西元 6 至 7 世紀大規模湧入的斯拉夫人——他們同化了原有的色雷斯人與伊利里亞人，將希臘人排擠至南部沿海與島嶼，並將講拉丁語的羅馬行省居民擠入高寒山區。`,
+        caption: `北來斯拉夫浪潮覆蓋半島核心地帶，原生部族或被同化，或退居山區與沿海。`
+      },
+      {
+        era: `西元 7 世紀格局底定`,
+        short: `7世紀定型`,
+        title: `「南希、西阿、東北羅、廣域斯拉夫」版圖成型`,
+        body: `至西元 7 世紀時，巴爾幹已基本形成「南希臘、西阿爾巴尼亞、東北羅馬尼亞、廣闊中北部地帶為斯拉夫人」的民族分布格局。同時，巴爾幹複雜多山的環境不利於各居民區融合與大面積統一管轄，從結構上助長了各地的民族分化與獨立傾向。`,
+        caption: `四大區塊落定後，群山阻隔讓各地區各自演進為塞、克、斯、波黑、黑山與馬其頓等支系。`
+      },
+      {
+        era: `12 – 19 世紀末`,
+        short: `12–19C`,
+        title: `早期諸國興衰與兩大帝國夾縫中的覺醒`,
+        body: `12 世紀下半葉塞爾維亞尼曼亞王朝建國，14 世紀在史蒂芬．杜山時期建成巴爾幹最大帝國，波黑王國亦於 14 世紀強盛一時；但 15 世紀鄂圖曼大舉西進後，半島陷入鄂圖曼與奧匈帝國數百年的南北分治。直至 1878 年《柏林和約》與 19 世紀末民族獨立浪潮，巴爾幹諸族重新踏上建國與衝突交織的現代之路。`,
+        caption: `中世紀王國興起與奧、土兩大帝國長期角力，直接銜接本書第二至第五章的宗教與建國史。`
+      }
+    ];
+
+    function buildGraphic() {
+      const wrap = document.getElementById(`stage-svg-wrap`);
+      if (!wrap) return;
+
+      // One persistent schematic Balkan map SVG with layer groups mutated per step
+      wrap.innerHTML = `
+        <svg id="scrolly-svg" viewBox="0 0 680 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="巴爾幹半島古代至民族形成時期動態演進地圖">
+          <defs>
+            <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="var(--data-2)"/>
+            </marker>
+            <marker id="arr-brick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="var(--data-4)"/>
+            </marker>
+            <marker id="arr-pine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="var(--data-3)"/>
+            </marker>
+          </defs>
+
+          <!-- Ocean background -->
+          <rect x="0" y="0" width="680" height="410" fill="var(--map-ocean)"/>
+
+          <!-- Sea Labels -->
+          <text x="86" y="210" font-family="var(--font-label)" font-size="11" fill="var(--secondary)" opacity="0.85">亞得里亞海</text>
+          <text x="155" y="340" font-family="var(--font-label)" font-size="11" fill="var(--secondary)" opacity="0.85">愛奧尼亞海</text>
+          <text x="410" y="345" font-family="var(--font-label)" font-size="11" fill="var(--secondary)" opacity="0.85">愛琴海</text>
+          <text x="580" y="135" font-family="var(--font-label)" font-size="11" fill="var(--secondary)" opacity="0.85">黑海</text>
+
+          <!-- Stylized Italian boot edge & Anatolia -->
+          <path d="M0 95 L72 150 L98 220 L74 288 L38 308 L0 265 Z" fill="var(--map-land-muted)" stroke="var(--outline-variant)" stroke-width="1"/>
+          <path d="M510 218 L680 185 L680 390 L535 375 L490 295 Z" fill="var(--map-land-muted)" stroke="var(--outline-variant)" stroke-width="1"/>
+
+          <!-- Balkan Peninsula Base Landmass -->
+          <path d="M62 42 L265 20 L485 18 L555 75 L525 162 L495 215 L445 228 L422 260 L372 288 L356 340 L315 368 L280 330 L248 282 L218 232 L175 185 L120 128 L68 90 Z"
+                fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+
+          <!-- Crete / Minoan cradle -->
+          <path d="M342 382 L438 380 L432 394 L348 395 Z" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.2"/>
+
+          <!-- Danube & Sava River line -->
+          <path d="M88 68 Q210 86 330 82 T535 76" fill="none" stroke="var(--map-river)" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.7"/>
+          <text x="200" y="72" font-family="var(--font-label)" font-size="10.5" fill="var(--map-river)">薩瓦河 — 多瑙河界線</text>
+
+          <!-- Mountain Texture Lines (Dinaric & Balkan ranges) -->
+          <g opacity="0.32" stroke="var(--map-mountain)" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M122 108 L175 152 L212 198 L244 248"/>
+            <path d="M320 96 L395 112 L475 118"/>
+            <path d="M312 165 L385 178 L428 190"/>
+          </g>
+
+          <!-- LAYER 0: Greek Colonies (Before 6th BC) -->
+          <g id="layer-greek" style="transition: opacity 380ms ease;">
+            <path d="M292 262 Q348 242 405 268 L415 345 L312 372 L268 310 Z" fill="var(--data-2)" opacity="0.28"/>
+            <path d="M388 378 Q392 315 352 275" fill="none" stroke="var(--data-2)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-gold)"/>
+            <path d="M375 305 Q470 250 532 135" fill="none" stroke="var(--data-2)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-gold)"/>
+            <path d="M285 295 Q195 230 142 155" fill="none" stroke="var(--data-2)" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-gold)"/>
+            <circle cx="388" cy="387" r="5" fill="var(--data-2)"/>
+            <text x="446" y="391" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--tertiary)">克里特米諾斯文明</text>
+            <text x="315" y="318" font-family="var(--font-body)" font-size="12" font-weight="700" fill="var(--tertiary)">希臘城邦殖民圈</text>
+          </g>
+
+          <!-- LAYER 1: Macedon & Alexander (338 BC) -->
+          <g id="layer-macedon" style="opacity:0; transition: opacity 380ms ease;">
+            <ellipse cx="325" cy="215" rx="88" ry="52" fill="var(--data-1)" opacity="0.24" stroke="var(--data-1)" stroke-width="1.5"/>
+            <path d="M360 220 Q465 215 620 265" fill="none" stroke="var(--data-4)" stroke-width="3.2" marker-end="url(#arr-brick)"/>
+            <text x="276" y="218" font-family="var(--font-headline)" font-size="13" font-weight="700" fill="var(--secondary)">馬其頓核心（前338控制全希臘）</text>
+            <text x="460" y="262" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--data-4)">亞歷山大東征 → 波斯／印度河</text>
+          </g>
+
+          <!-- LAYER 2: Roman Conquest & Latinization (168 BC - 1C AD) -->
+          <g id="layer-roman" style="opacity:0; transition: opacity 380ms ease;">
+            <path d="M72 52 L488 35 L525 162 L440 226 L360 332 L265 280 L145 142 Z" fill="var(--data-4)" opacity="0.18" stroke="var(--data-4)" stroke-width="1.8" stroke-dasharray="6 3"/>
+            <path d="M35 125 L175 110 L325 138 L455 182" fill="none" stroke="var(--data-4)" stroke-width="2.5" marker-end="url(#arr-brick)"/>
+            <text x="195" y="130" font-family="var(--font-headline)" font-size="13" font-weight="700" fill="var(--data-4)">羅馬行省與「拉丁化」大道網</text>
+            <text x="195" y="148" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">城鎮、莊園與拉丁語全面普及</text>
+          </g>
+
+          <!-- LAYER 3: Hun, Avar & Slavic Migration (3-7C AD) -->
+          <g id="layer-migration" style="opacity:0; transition: opacity 380ms ease;">
+            <path d="M405 16 Q360 65 295 108" fill="none" stroke="var(--data-3)" stroke-width="3.5" marker-end="url(#arr-pine)"/>
+            <path d="M310 16 Q240 62 175 112" fill="none" stroke="var(--data-3)" stroke-width="3.5" marker-end="url(#arr-pine)"/>
+            <path d="M335 108 Q365 162 342 225" fill="none" stroke="var(--data-3)" stroke-width="3" marker-end="url(#arr-pine)"/>
+            <path d="M235 112 Q215 150 248 195" fill="none" stroke="var(--data-3)" stroke-width="3" marker-end="url(#arr-pine)"/>
+            <rect x="200" y="24" width="218" height="26" rx="4" fill="var(--tag-pine-bg)" stroke="var(--data-3)" stroke-width="1"/>
+            <text x="212" y="41" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--data-3)">6–7世紀斯拉夫人大規模南遷</text>
+            <text x="135" y="190" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">羅馬行省語民退入山區</text>
+          </g>
+
+          <!-- LAYER 4: 7th Century 4-Zone Settlement -->
+          <g id="layer-settled" style="opacity:0; transition: opacity 380ms ease;">
+            <!-- Northeast Romania -->
+            <path d="M348 22 L485 20 L542 74 L372 78 Z" fill="var(--data-2)" opacity="0.32"/>
+            <text x="392" y="54" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--tertiary)">東北：羅馬尼亞</text>
+            <!-- Broad Slavic Center -->
+            <path d="M115 74 L365 82 L495 112 L475 198 L365 225 L252 205 L165 142 Z" fill="var(--data-3)" opacity="0.28"/>
+            <text x="255" y="142" font-family="var(--font-headline)" font-size="13" font-weight="700" fill="var(--data-3)">廣闊中北部：斯拉夫諸族</text>
+            <text x="242" y="160" font-family="var(--font-body)" font-size="10.5" fill="var(--on-surface)">塞、克、斯、波黑、黑山、保、馬</text>
+            <!-- West Albania -->
+            <path d="M218 202 L262 198 L272 262 L232 268 Z" fill="var(--data-5)" opacity="0.35"/>
+            <text x="155" y="248" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--data-5)">西：阿爾巴尼亞</text>
+            <!-- South Greece -->
+            <path d="M275 262 L418 258 L362 342 L310 365 L268 308 Z" fill="var(--data-1)" opacity="0.28"/>
+            <text x="305" y="302" font-family="var(--font-body)" font-size="11.5" font-weight="700" fill="var(--secondary)">南：希臘（沿海與島嶼）</text>
+          </g>
+
+          <!-- LAYER 5: Medieval Kingdoms & Imperial Frontiers (12-19C) -->
+          <g id="layer-kingdoms" style="opacity:0; transition: opacity 380ms ease;">
+            <circle cx="295" cy="158" r="28" fill="var(--data-1)" opacity="0.26" stroke="var(--data-1)" stroke-width="1.5"/>
+            <circle cx="222" cy="142" r="22" fill="var(--data-2)" opacity="0.28" stroke="var(--data-2)" stroke-width="1.5"/>
+            <circle cx="150" cy="108" r="18" fill="var(--data-3)" opacity="0.28" stroke="var(--data-3)" stroke-width="1.5"/>
+            <circle cx="238" cy="195" r="14" fill="var(--data-5)" opacity="0.32" stroke="var(--data-5)" stroke-width="1.5"/>
+            <text x="270" y="162" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--secondary)">尼曼亞／杜山帝國</text>
+            <text x="188" y="144" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--tertiary)">波黑王國</text>
+            <text x="112" y="106" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--data-3)">克／斯歸奧匈</text>
+            <text x="256" y="198" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--data-5)">黑山（未全被征服）</text>
+            <text x="358" y="218" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--data-4)">15C後 鄂圖曼勢力北上</text>
+          </g>
+        </svg>
+      `;
+
+      // Build clickable timeline bar inside sticky graphic
+      const bar = document.getElementById(`stage-timeline-bar`);
+      if (bar) {
+        bar.innerHTML = STEPS.map((s, idx) => `
+          <button type="button" class="stage-tick ${idx === 0 ? `is-active` : ``}" data-tick="${idx}" onclick="jumpToStep(${idx})">
+            <span style="font-weight:700;">0${idx + 1}</span>
+            <span>${s.short}</span>
+          </button>
+        `).join(``);
+      }
+
+      // Build narrative step cards
+      const stepsEl = document.getElementById(`scrolly-steps`);
+      if (stepsEl) {
+        stepsEl.innerHTML = STEPS.map((s, i) => `
+          <div class="step ${i === 0 ? `is-active` : ``}" data-step="${i}">
+            <div class="step-card">
+              <div class="step-meta">
+                <span class="tag tag-slate">${s.era}</span>
+                <span class="index-num">節點 0${i + 1} / 06</span>
+              </div>
+              <h3>${s.title}</h3>
+              <p>${s.body}</p>
+            </div>
+          </div>
+        `).join(``);
+      }
+    }
+
+    function renderGraphic(i) {
+      const s = STEPS[i];
+      if (!s) return;
+
+      const eraLabel = document.getElementById(`stage-era-label`);
+      const titleLabel = document.getElementById(`stage-title-label`);
+      const countLabel = document.getElementById(`stage-step-count`);
+      const capLabel = document.getElementById(`stage-caption`);
+
+      if (eraLabel) eraLabel.textContent = s.era;
+      if (titleLabel) titleLabel.textContent = s.title;
+      if (countLabel) countLabel.textContent = `0${i + 1} / 06`;
+      if (capLabel) capLabel.textContent = s.caption;
+
+      const layers = [
+        `layer-greek`,
+        `layer-macedon`,
+        `layer-roman`,
+        `layer-migration`,
+        `layer-settled`,
+        `layer-kingdoms`
+      ];
+      layers.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        // Current layer full opacity, previous context faintly visible in early transitions
+        if (idx === i) {
+          el.style.opacity = `1`;
+        } else if (i === 1 && idx === 0) {
+          el.style.opacity = `0.35`;
+        } else {
+          el.style.opacity = `0`;
+        }
+      });
+
+      document.querySelectorAll(`.stage-tick`).forEach((btn, idx) => {
+        btn.classList.toggle(`is-active`, idx === i);
+      });
+    }
+
+    function activateStep(i) {
+      const nodes = document.querySelectorAll(`#scrolly-steps .step`);
+      nodes.forEach((n, idx) => n.classList.toggle(`is-active`, idx === i));
+      renderGraphic(i);
+    }
+
+    function jumpToStep(i) {
+      activateStep(i);
+      const target = document.querySelector(`#scrolly-steps .step[data-step="${i}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `center` });
+      }
+    }
+
+    function setupScrollyEngine() {
+      buildGraphic();
+      renderGraphic(0);
+
+      if (window.scrollama) {
+        const sc = scrollama();
+        sc.setup({ step: `#scrolly-steps .step`, offset: 0.55 })
+          .onStepEnter(({ index }) => activateStep(index));
+        window.addEventListener(`resize`, () => {
+          sc.resize();
+          if (geoMap) geoMap.invalidateSize();
+        });
+      } else {
+        const nodes = document.querySelectorAll(`#scrolly-steps .step`);
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              activateStep(Number(e.target.dataset.step));
+            }
+          });
+        }, { rootMargin: `-42% 0px -42% 0px`, threshold: 0 });
+        nodes.forEach(n => io.observe(n));
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 3: ETHNIC EVOLUTION TIMELINE MATRIX (600 - 1912)
+    // -------------------------------------------------------------------------
+    const TIMELINE_DATA = [
+      {
+        group: `塞爾維亞族`,
+        color: `--data-1`,
+        events: [
+          { year: 650, label: `7C 遷入`, detail: `7 世紀斯拉夫人遷入巴爾幹，奠定塞爾維亞族群基礎。` },
+          { year: 1170, label: `12C 尼曼亞建國`, detail: `12 世紀下半葉由史蒂芬．尼曼亞建立首個塞爾維亞國家（尼曼吉德王朝）。` },
+          { year: 1350, label: `14C 杜山鼎盛`, detail: `14 世紀中葉史蒂芬．杜山時期達於鼎盛，建立巴爾幹最大帝國。` },
+          { year: 1459, label: `1459 淪於土國`, detail: `1459 年為鄂圖曼土耳其兼併，大批塞人隨後北遷至奧國的佛依沃丁那地區。` }
+        ]
+      },
+      {
+        group: `克羅埃西亞族`,
+        color: `--data-3`,
+        events: [
+          { year: 790, label: `8C末 公國`, detail: `8 世紀末在西北部建立克羅埃西亞公國。` },
+          { year: 1076, label: `1076 信奉天主教`, detail: `1076 年改信羅馬天主教，文化從此深度融入西歐系統。` },
+          { year: 1102, label: `1102 併入匈牙利`, detail: `1102 年併入匈牙利王國（日後隨奧匈體系統治），但仍保留自治地位。` }
+        ]
+      },
+      {
+        group: `斯洛文尼亞族`,
+        color: `--data-3`,
+        events: [
+          { year: 650, label: `6–7C 定居阿爾卑斯東南`, detail: `長期處於日耳曼與奧匈帝國統治圈內。` },
+          { year: 1885, label: `19C末 三元論`, detail: `19 世紀末提出「三元論」，主張在奧匈帝國內成立平等的南斯拉夫國，但遭塞爾維亞反對。` }
+        ]
+      },
+      {
+        group: `波黑族`,
+        color: `--data-2`,
+        events: [
+          { year: 1370, label: `14C 強盛王國`, detail: `居民多為塞族後裔，宗教含天主教、東正教與包歌米爾教派；14 世紀曾建立強盛王國。` },
+          { year: 1480, label: `15C末 土國征服`, detail: `15 世紀末為鄂圖曼土耳其征服，許多包歌米爾教徒隨後改信伊斯蘭教。` },
+          { year: 1878, label: `1878 奧匈治理`, detail: `1878 年柏林會議後改由奧匈帝國占領治理。` }
+        ]
+      },
+      {
+        group: `黑山族`,
+        color: `--data-2`,
+        events: [
+          { year: 1389, label: `1389 後 避難所`, detail: `險峻山地易守難攻，科索沃戰役後成為塞人避難所，也是巴爾幹唯一未被土國完全征服的地區。` },
+          { year: 1550, label: `16–19C 神權國家`, detail: `16 至 19 世紀長期實行政教合一的神權國家體制。` },
+          { year: 1852, label: `1852 世俗化`, detail: `1852 年完成國家世俗化轉型。` },
+          { year: 1878, label: `1878 獨立獲認`, detail: `1878 年《柏林和約》獲歐洲列強承認為獨立國家。` }
+        ]
+      },
+      {
+        group: `馬其頓族`,
+        color: `--data-4`,
+        events: [
+          { year: 900, label: `中世紀 輪番易主`, detail: `地處南斯拉夫、保加利亞與希臘交界，先後受拜占庭、保加利亞、塞爾維亞統治。` },
+          { year: 1400, label: `14C末–1912 鄂圖曼`, detail: `長期受鄂圖曼帝國統治，族群歸屬備受鄰邦爭奪。` },
+          { year: 1878, label: `1878 重歸土國`, detail: `1878 年《柏林和約》後重歸土耳其管轄，其歸屬爭議直接埋下 20 世紀初兩次巴爾幹戰爭的火種。` }
+        ]
+      },
+      {
+        group: `保加爾族`,
+        color: `--data-1`,
+        events: [
+          { year: 869, label: `869 東正教主教區`, detail: `869 年接受東正教並建立本民族主教區，藉宗教與文字維繫民族文化。` },
+          { year: 1908, label: `1908 獨立王國`, detail: `歷經近代民族復興與反抗起義後，於 1908 年建立獨立的保加利亞王國。` }
+        ]
+      },
+      {
+        group: `阿爾巴尼亞族`,
+        color: `--data-2`,
+        events: [
+          { year: 1190, label: `1190 獨立公國`, detail: `古伊利里亞人後裔，憑藉山區地形保留獨特語言傳統，1190 年建立獨立公國。` },
+          { year: 1500, label: `近五百年 土國改信`, detail: `歷經近五百年鄂圖曼帝國統治，多數居民改信伊斯蘭教。` },
+          { year: 1912, label: `1912 脫土獨立`, detail: `1912 年脫離鄂圖曼土耳其宣布獨立。` }
+        ]
+      }
+    ];
+
+    function buildEthnicTimeline() {
+      const box = document.getElementById(`ethnic-timeline-box`);
+      if (!box) return;
+
+      const minYear = 600;
+      const maxYear = 1925;
+      const leftPad = 128;
+      const rightPad = 24;
+      const width = 880;
+      const rowH = 40;
+      const topPad = 34;
+      const height = topPad + TIMELINE_DATA.length * rowH + 26;
+
+      const xOf = yr => leftPad + ((yr - minYear) / (maxYear - minYear)) * (width - leftPad - rightPad);
+
+      const gridYears = [700, 900, 1100, 1300, 1500, 1700, 1900];
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="巴爾幹八大民族早期演變時間軸對照圖">`;
+
+      // Vertical year gridlines
+      gridYears.forEach(yr => {
+        const x = xOf(yr).toFixed(1);
+        svg += `<line x1="${x}" y1="22" x2="${x}" y2="${height - 16}" stroke="var(--outline-variant)" stroke-width="1"/>`;
+        svg += `<text x="${x}" y="15" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">${yr}</text>`;
+      });
+
+      // Rows & interactive nodes
+      TIMELINE_DATA.forEach((row, rIdx) => {
+        const y = topPad + rIdx * rowH + 18;
+        svg += `<line x1="${leftPad}" y1="${y}" x2="${width - rightPad}" y2="${y}" stroke="var(--surface-container-high)" stroke-width="2"/>`;
+        svg += `<text x="8" y="${y + 4}" font-family="var(--font-body)" font-size="12.5" font-weight="700" fill="var(--on-surface)">${row.group}</text>`;
+
+        row.events.forEach((ev, eIdx) => {
+          const x = xOf(ev.year).toFixed(1);
+          const isDefault = (rIdx === 4 && eIdx === 0);
+          svg += `
+            <g class="tl-node" data-tl="${rIdx}-${eIdx}" style="cursor:pointer;" onclick="showTimelineEvent(${rIdx}, ${eIdx})">
+              <circle cx="${x}" cy="${y}" r="${isDefault ? 9 : 6.5}" fill="var(${row.color})" stroke="${isDefault ? `var(--outline)` : `var(--surface-container-low)`}" stroke-width="${isDefault ? 2.5 : 2}"/>
+              <text x="${x}" y="${y - 12}" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" font-weight="600" fill="var(--on-surface)">${ev.label}</text>
+            </g>
+          `;
+        });
+      });
+
+      svg += `</svg>`;
+      box.innerHTML = svg;
+    }
+
+    function showTimelineEvent(rIdx, eIdx) {
+      const row = TIMELINE_DATA[rIdx];
+      const ev = row && row.events[eIdx];
+      const readout = document.getElementById(`timeline-readout`);
+      if (!row || !ev || !readout) return;
+
+      document.querySelectorAll(`#ethnic-timeline-box .tl-node circle`).forEach(c => {
+        c.setAttribute(`r`, `6.5`);
+        c.setAttribute(`stroke`, `var(--surface-container-low)`);
+        c.setAttribute(`stroke-width`, `2`);
+      });
+      const activeCircle = document.querySelector(`#ethnic-timeline-box .tl-node[data-tl="${rIdx}-${eIdx}"] circle`);
+      if (activeCircle) {
+        activeCircle.setAttribute(`r`, `9`);
+        activeCircle.setAttribute(`stroke`, `var(--outline)`);
+        activeCircle.setAttribute(`stroke-width`, `2.5`);
+      }
+
+      readout.innerHTML = `
+        <div style="display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap; margin-bottom:var(--space-xs);">
+          <span class="tag tag-slate">${row.group}</span>
+          <span class="index-num">${ev.label}</span>
+        </div>
+        <p style="margin:0;">${ev.detail}</p>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 4: EIGHT PEOPLES EXPLORER & COMPARISON
+    // -------------------------------------------------------------------------
+    const PEOPLES = [
+      {
+        id: `albanians`,
+        idx: `01`,
+        name: `阿爾巴尼亞族`,
+        en: `Albanians`,
+        categories: [`neighbor`, `ottoman`],
+        origin: `古伊利里亞人後裔（非斯拉夫語系）`,
+        faith: `多於鄂圖曼時期改信伊斯蘭教`,
+        stronghold: `西部山區（靠地形保留獨特語言傳統）`,
+        rule: `鄂圖曼帝國統治近五百年`,
+        milestones: [
+          `憑藉巴爾幹西部崎嶇山區，完整保留古伊利里亞語言傳統。`,
+          `1190 年建立獨立公國。`,
+          `歷經近五百年鄂圖曼統治，大多改信伊斯蘭教，至 1912 年脫離土耳其獨立。`
+        ]
+      },
+      {
+        id: `bulgars`,
+        idx: `02`,
+        name: `保加爾族`,
+        en: `Bulgarians`,
+        categories: [`neighbor`, `ottoman`],
+        origin: `西元 679 年建國並與當地斯拉夫人融合`,
+        faith: `東正教（869 年確立本民族主教區）`,
+        stronghold: `巴爾幹東部與老山山脈周邊`,
+        rule: `拜占庭與鄂圖曼帝國長期統治`,
+        milestones: [
+          `869 年接受東正教並建立本民族主教區，藉以維繫獨特文化傳承。`,
+          `近代歷經民族復興與反抗起義。`,
+          `1908 年正式建立獨立的保加利亞王國。`
+        ]
+      },
+      {
+        id: `serbs`,
+        idx: `03`,
+        name: `塞爾維亞族`,
+        en: `Serbs`,
+        categories: [`yugoslav`, `ottoman`],
+        origin: `7 世紀大規模遷入的南斯拉夫支系`,
+        faith: `東正教`,
+        stronghold: `巴爾幹中北部（後北遷至奧國佛依沃丁那）`,
+        rule: `鄂圖曼帝國統治數世紀`,
+        milestones: [
+          `12 世紀下半葉由史蒂芬．尼曼亞建立首個國家（尼曼吉德王朝）。`,
+          `14 世紀中葉史蒂芬．杜山時期達於鼎盛，建立當時巴爾幹最大帝國。`,
+          `1459 年為土耳其兼併，大批塞人隨後北遷至奧國的佛依沃丁那地區。`
+        ]
+      },
+      {
+        id: `croats`,
+        idx: `04`,
+        name: `克羅埃西亞族`,
+        en: `Croats`,
+        categories: [`yugoslav`, `habsburg`],
+        origin: `6–7 世紀遷入的南斯拉夫支系`,
+        faith: `天主教（1076 年改信）`,
+        stronghold: `亞得里亞海北岸與達爾馬奇亞一帶`,
+        rule: `匈牙利王國暨奧匈帝國`,
+        milestones: [
+          `8 世紀末建立早期公國。`,
+          `1076 年改信羅馬天主教，文化與字體融入西歐拉丁體系。`,
+          `1102 年併入匈牙利王國，但仍保有自治地位與政治實體。`
+        ]
+      },
+      {
+        id: `slovenes`,
+        idx: `05`,
+        name: `斯洛文尼亞族`,
+        en: `Slovenes`,
+        categories: [`yugoslav`, `habsburg`],
+        origin: `6 世紀定居亞得里亞北岸與薩瓦河谷`,
+        faith: `天主教`,
+        stronghold: `西北阿爾卑斯東南麓（未曾被土國佔領）`,
+        rule: `長期受日耳曼與奧匈帝國統治`,
+        milestones: [
+          `長期受奧匈帝國統治，保留拉丁字母語文與高度民族完整性。`,
+          `19 世紀末提出「三元論」，主張在奧匈帝國內成立平等的南斯拉夫國。`,
+          `此「三元論」構想遭到懷抱建國藍圖的塞爾維亞反對。`
+        ]
+      },
+      {
+        id: `bosniaks`,
+        idx: `06`,
+        name: `波士尼亞—黑塞哥維那族`,
+        en: `Bosnia & Herzegovina`,
+        categories: [`yugoslav`, `habsburg`, `ottoman`],
+        origin: `居民多為塞族後裔，居中融合東西文化`,
+        faith: `多元（天主教、東正教、包歌米爾教派／伊斯蘭教）`,
+        stronghold: `迪納拉山系中部高地與谷地`,
+        rule: `15 世紀末歸鄂圖曼；1878 年改由奧匈治理`,
+        milestones: [
+          `宗教極為複雜，包含天主教、東正教與本地的包歌米爾教派。`,
+          `14 世紀曾建立強盛的波士尼亞王國。`,
+          `15 世紀末為土耳其征服後，許多包歌米爾教徒改信伊斯蘭教；1878 年改由奧匈帝國治理。`
+        ]
+      },
+      {
+        id: `montenegrins`,
+        idx: `07`,
+        name: `黑山族（蒙特內哥羅）`,
+        en: `Montenegrins`,
+        categories: [`yugoslav`, `ottoman`],
+        origin: `以科索沃戰役後避難至此的塞人為主`,
+        faith: `東正教（16–19 世紀曾為政教合一神權國家）`,
+        stronghold: `亞得里亞東側險峻山地（易守難攻）`,
+        rule: `巴爾幹唯一未被土耳其完全征服之地`,
+        milestones: [
+          `憑藉險峻山地易守難攻，成為科索沃戰役後塞人的避難所。`,
+          `16 至 19 世紀長期實行政教合一神權體制，1852 年完成世俗化。`,
+          `1878 年《柏林和約》獲歐洲列強承認為獨立國家。`
+        ]
+      },
+      {
+        id: `macedonians`,
+        idx: `08`,
+        name: `馬其頓族`,
+        en: `Macedonians`,
+        categories: [`yugoslav`, `ottoman`],
+        origin: `南斯拉夫民族一支（地處南、保、希交界）`,
+        faith: `多信奉東正教（部分於土國時期歸化伊斯蘭教）`,
+        stronghold: `巴爾幹中南部馬其頓山叢與發達河谷`,
+        rule: `先後受拜占庭、保加利亞、塞爾維亞與鄂圖曼統治`,
+        milestones: [
+          `因其交通與邊界樞紐地位，歷史上先後隸屬拜占庭、保加利亞、塞爾維亞與鄂圖曼帝國。`,
+          `1878 年《柏林和約》取消大保加利亞後，重歸土耳其管轄。`,
+          `其族群與領土歸屬爭議，直接埋下 20 世紀初兩次巴爾幹戰爭的火種。`
+        ]
+      }
+    ];
+
+    let activeFilter = `all`;
+
+    function initCompareSelects() {
+      const selA = document.getElementById(`compare-a`);
+      const selB = document.getElementById(`compare-b`);
+      if (!selA || !selB) return;
+
+      const options = PEOPLES.map(p => `<option value="${p.id}">${p.idx} ${p.name}</option>`).join(``);
+      selA.innerHTML = options;
+      selB.innerHTML = options;
+      selA.value = `serbs`;
+      selB.value = `croats`;
+      updateComparison();
+    }
+
+    function updateComparison() {
+      const selA = document.getElementById(`compare-a`);
+      const selB = document.getElementById(`compare-b`);
+      const panel = document.getElementById(`compare-panel`);
+      if (!selA || !selB || !panel) return;
+
+      const a = PEOPLES.find(p => p.id === selA.value) || PEOPLES[2];
+      const b = PEOPLES.find(p => p.id === selB.value) || PEOPLES[3];
+
+      panel.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-sm);">
+          <div>
+            <span class="tag tag-slate">雙族並排對照</span>
+            <h3 style="margin-top:var(--space-xs);">${a.name} vs. ${b.name}</h3>
+          </div>
+          <span class="index-num">結構比較維度：起源 · 宗教 · 地理 · 統治</span>
+        </div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:140px;">比較項目</th>
+              <th>${a.idx} ${a.name}（${a.en}）</th>
+              <th>${b.idx} ${b.name}（${b.en}）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>民族與語系起源</strong></td>
+              <td>${a.origin}</td>
+              <td>${b.origin}</td>
+            </tr>
+            <tr>
+              <td><strong>宗教文化脈絡</strong></td>
+              <td>${a.faith}</td>
+              <td>${b.faith}</td>
+            </tr>
+            <tr>
+              <td><strong>地理根據地</strong></td>
+              <td>${a.stronghold}</td>
+              <td>${b.stronghold}</td>
+            </tr>
+            <tr>
+              <td><strong>外部帝國歸屬</strong></td>
+              <td>${a.rule}</td>
+              <td>${b.rule}</td>
+            </tr>
+            <tr>
+              <td><strong>關鍵轉折事件</strong></td>
+              <td>${a.milestones[a.milestones.length - 1]}</td>
+              <td>${b.milestones[b.milestones.length - 1]}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function filterPeoples(cat, btn) {
+      activeFilter = cat;
+      document.querySelectorAll(`.explorer-toolbar .btn`).forEach(el => {
+        const isMe = el === btn;
+        el.classList.toggle(`is-active`, isMe);
+        el.setAttribute(`aria-pressed`, isMe ? `true` : `false`);
+      });
+      renderPeoples();
+    }
+
+    function renderPeoples() {
+      const grid = document.getElementById(`peoples-grid`);
+      if (!grid) return;
+
+      const list = activeFilter === `all`
+        ? PEOPLES
+        : PEOPLES.filter(p => p.categories.includes(activeFilter));
+
+      grid.innerHTML = list.map(p => `
+        <div class="card-wrapper">
+          <article class="figure-card ethnic-card">
+            <div class="ethnic-head">
+              <div>
+                <span class="index-num">${p.idx}</span>
+                <h3>${p.name}</h3>
+                <span class="ethnic-sub">${p.en}</span>
+              </div>
+              <span class="tag ${p.categories.includes(`neighbor`) ? `tag-pine` : ``}">
+                ${p.categories.includes(`neighbor`) ? `非南斯拉夫鄰族` : `南斯拉夫聯邦主體`}
+              </span>
+            </div>
+
+            <div class="ethnic-facts">
+              <div class="fact-kv">
+                <span class="fact-k">族源背景</span>
+                <span class="fact-v">${p.origin}</span>
+              </div>
+              <div class="fact-kv">
+                <span class="fact-k">宗教歸屬</span>
+                <span class="fact-v">${p.faith}</span>
+              </div>
+            </div>
+
+            <div style="font-size:0.88rem; color:var(--on-surface-variant);">
+              <strong>地理與帝國背景：</strong>${p.stronghold}；${p.rule}。
+            </div>
+
+            <ul class="milestone-list">
+              ${p.milestones.map(m => `<li>${m}</li>`).join(``)}
+            </ul>
+          </article>
+        </div>
+      `).join(``);
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 5: ALL 11 CHAPTERS MASTER OVERVIEW TABLE
+    // -------------------------------------------------------------------------
+    const CHAPTERS = [
+      {
+        num: 1, ch: `第一章（本頁）`, eraGroup: `pre`,
+        title: `巴爾幹半島自然地理和民族起源`,
+        period: `遠古～19 世紀末`,
+        events: `前 8–前 6 世紀希臘殖民；前 338 年馬其頓控制全希臘；前 168–1 世紀羅馬征服；6–7 世紀斯拉夫南遷；12–14 世紀尼曼亞／杜山與波黑王國興起`,
+        summary: `介紹巴爾幹戰略樞紐與多山地形（助長民族分化）；梳理希臘化、羅馬化及斯拉夫南遷後，塞、克、斯、波黑、黑山、馬其頓等民族的早期形成與歸屬。`
+      },
+      {
+        num: 2, ch: `第二章`, eraGroup: `pre`,
+        title: `從羅馬帝國到拜占庭帝國`,
+        period: `西元前 2 世紀～15 世紀`,
+        events: `313 年《米蘭敕令》；395 年東西羅馬分裂；476 年西羅馬滅亡；11 世紀初東西教會分裂；1389 年科索沃戰役；1459 / 1463 年塞、波淪於鄂圖曼`,
+        summary: `東西羅馬與教會分裂塑造長期文化鴻溝：西部（斯、克）信天主教用拉丁字母，東部（塞、馬）信東正教用基里爾字母，波黑居中融合。`
+      },
+      {
+        num: 3, ch: `第三章`, eraGroup: `pre`,
+        title: `鄂圖曼帝國征服時代`,
+        period: `14 世紀～1922 年`,
+        events: `1361 / 1389 年奪亞德里安堡與科索沃大勝；1453 年攻陷君士坦丁堡；1520–1566 年蘇萊曼一世鼎盛；1683 / 1699 年維也納戰敗割地；1912–1913 年巴爾幹戰爭`,
+        summary: `剖析三層臣民制、「町碼兒」封邑與新兵軍團興衰；伊斯蘭文化落地並與基督教族群分居，雖維持數世紀治安卻加深族群隔閡。`
+      },
+      {
+        num: 4, ch: `第四章`, eraGroup: `pre`,
+        title: `哈布斯堡王朝對鄂圖曼帝國的挑戰`,
+        period: `16 世紀～19 世紀初`,
+        events: `1519 年查理五世；1526 年莫哈契戰役後克國歸奧；1683–1699 年神聖同盟首次分割土國（塞人北遷使科索沃阿族成多數）；1782 年俄奧密約；1815 / 1823 年維也納會議`,
+        summary: `兩大帝國南北分治形成「三大宗教、三種語言、兩種字母」格局，奧匈設邊屯區、土國以稅誘改信，埋下日後衝突種子。`
+      },
+      {
+        num: 5, ch: `第五章`, eraGroup: `pre`,
+        title: `十九世紀各民族獨立建國運動`,
+        period: `1804 年～19 世紀末`,
+        events: `1804–1817 年塞爾維亞獨立戰爭；1830 年代克國「伊利里亞運動」；1844 年「大塞爾維亞」藍圖；1848 年布拉格會議；1866–1868 年巴爾幹同盟；1878 年《柏林和約》`,
+        summary: `泛斯拉夫主義喚醒民族意識卻遭俄國利用；《柏林和約》承認塞、黑、羅獨立並交奧匈管轄波黑，列強分贓促使各族追求獨立。`
+      },
+      {
+        num: 6, ch: `第六章`, eraGroup: `pre`,
+        title: `從巴爾幹戰爭到第二次世界大戰`,
+        period: `1908～1945 年`,
+        events: `1908–1909 年波士尼亞危機；1912–1913 年兩次巴爾幹戰爭；1914 年薩拉耶佛暗殺引爆一戰；1918 年建王國（1929 改稱南斯拉夫王國）；1941 年德軍瓜分與烏斯塔夏屠殺`,
+        summary: `巴爾幹成「歐洲火藥庫」點燃一戰；戰後王國因「中央集權 vs. 聯邦制」動盪不斷，二戰種族屠殺種下極深血仇。`
+      },
+      {
+        num: 7, ch: `第七章`, eraGroup: `mod`,
+        title: `狄托領導下的南斯拉夫共黨政權`,
+        period: `1941～1991 年`,
+        events: `1945 年成立六共和國聯邦；1948 年蘇南決裂開創「狄托主義」；1961 年不結盟高峰會；1980 年狄托逝世；1990 年斯、克非共化；1991 年 6 月斯、克獨立引發內戰`,
+        summary: `狄托憑游擊威望、市場社會主義與不結盟外交維持三十五年穩定；逝世後外債與米洛塞維奇崛起引爆聯邦與邦聯之爭。`
+      },
+      {
+        num: 8, ch: `第八章`, eraGroup: `mod`,
+        title: `南斯拉夫解體的內外在因素和影響`,
+        period: `1990～1995 年`,
+        events: `1991 年梅西奇與馬克維奇辭職、聯邦癱瘓；1991 年 11 月馬其頓獨立；12 月德國搶先承認斯、克；1992 年 3 月波黑公投引發四十四個月內戰`,
+        summary: `內因包括斯克非共化與財政不滿、歷史深仇與大塞爾維亞主義復活；外因則是東歐劇變、德國搶先承認與歐美俄立場分歧。`
+      },
+      {
+        num: 9, ch: `第九章`, eraGroup: `mod`,
+        title: `後共產主義時期前南斯拉夫各共和國發展情勢`,
+        period: `1990～1998 年`,
+        events: `1993 年馬其頓以 FYROM 加入聯合國；1994 年《華盛頓協定》；1995 年《岱頓協定》；1996 年斯國與歐體簽準會員國協定；1997 年東斯拉沃尼亞併入克國`,
+        summary: `鄰近西歐的斯洛文尼亞與克羅埃西亞轉型較穩；馬其頓受希臘封鎖與阿族問題掣肘；波黑呈「表面統一、實質分裂」。`
+      },
+      {
+        num: 10, ch: `第十章`, eraGroup: `mod`,
+        title: `國際社會對南聯盟之態度`,
+        period: `1991～2002 年`,
+        events: `1992 年國際全面禁運；1998 年科索沃危機；1999 年北約轟炸 78 天並簽《科索沃和平協議》、薩拉耶佛《巴爾幹重建計畫》；2002 年科索沃首任總統選舉`,
+        summary: `南聯盟因介入內戰遭孤立制裁，後因科索沃衝突遭北約「以戰逼和」；西方藉穩定公約推動「歐洲化」並施壓米氏下台。`
+      },
+      {
+        num: 11, ch: `第十一章`, eraGroup: `mod`,
+        title: `邁向民主化回歸歐洲社會`,
+        period: `1990～2000 年`,
+        events: `1992 年倉促通過《南聯盟憲法》；1993 年發行五千億惡性通膨鈔票；1996 年地方選舉抗爭；2000 年 10 月「十月革命」迫使米氏下台；歐盟解除禁運`,
+        summary: `學生、工人與教會「三位一體」於 2000 年大選後和平推翻米氏政權，開啟民主轉型與重返歐洲之路，同時埋下塞黑憲政裂痕。`
+      }
+    ];
+
+    let chapterEraFilter = `all`;
+    let chapterSearchQuery = ``;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': `&amp;`, '<': `&lt;`, '>': `&gt;`, '"': `&quot;`, "'": `&#39;`
+      }[ch]));
+    }
+
+    function filterChapterEra(era, btn) {
+      chapterEraFilter = era;
+      document.querySelectorAll(`#book-overview .btn-group .btn`).forEach(b => {
+        const isMe = b === btn;
+        b.classList.toggle(`is-active`, isMe);
+        b.setAttribute(`aria-pressed`, isMe ? `true` : `false`);
+      });
+      renderChapters();
+    }
+
+    function filterChapters(q) {
+      chapterSearchQuery = (q || ``).trim().toLowerCase();
+      renderChapters();
+    }
+
+    function renderChapters() {
+      const tbody = document.getElementById(`book-table-body`);
+      if (!tbody) return;
+
+      const filtered = CHAPTERS.filter(c => {
+        const matchEra = chapterEraFilter === `all` || c.eraGroup === chapterEraFilter;
+        if (!matchEra) return false;
+        if (!chapterSearchQuery) return true;
+        const blob = `${c.ch} ${c.title} ${c.period} ${c.events} ${c.summary}`.toLowerCase();
+        return blob.includes(chapterSearchQuery);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:var(--space-lg); color:var(--on-surface-variant);">找不到符合「${escapeHtml(chapterSearchQuery)}」的章節，請嘗試其他關鍵字或清除篩選。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => `
+        <tr class="${c.num === 1 ? `is-ch1` : ``}">
+          <td><strong>${c.ch}</strong></td>
+          <td><strong>${c.title}</strong></td>
+          <td style="font-family:var(--font-label); font-size:0.84rem;">${c.period}</td>
+          <td>${c.events}</td>
+          <td>${c.summary}</td>
+        </tr>
+      `).join(``);
+    }
+
+    // -------------------------------------------------------------------------
+    // SCROLL REVEAL & BOOTSTRAP
+    // -------------------------------------------------------------------------
+    function setupRevealObserver() {
+      const els = document.querySelectorAll(`.reveal-section`);
+      if (!(`IntersectionObserver` in window)) {
+        els.forEach(el => el.classList.add(`is-visible`));
+        return;
+      }
+      const io = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add(`is-visible`);
+          obs.unobserve(entry.target);
+        });
+      }, { threshold: 0.08 });
+      els.forEach(el => io.observe(el));
+    }
+
+    document.addEventListener(`DOMContentLoaded`, () => {
+      initBalkanMap();
+      setMapMode(`core`);
+      setupScrollyEngine();
+      buildEthnicTimeline();
+      initCompareSelects();
+      renderPeoples();
+      renderChapters();
+      setupRevealObserver();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

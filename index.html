@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="broadsheet">
+  <title>《南斯拉夫》全書十一章互動導覽｜巴爾幹史綱與專題敘事</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500..800;1,400..700&family=Noto+Sans+TC:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Broadsheet: Page and surfaces */
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+      --surface-sea: #e9e4d9;
+
+      /* Ink */
+      --on-surface: #1a1817;
+      --on-surface-variant: #4d4845;
+
+      /* Rules */
+      --outline: #33302e;
+      --outline-variant: #cdc3b2;
+
+      /* Accents */
+      --primary: #990f3d;
+      --on-primary: #ffffff;
+      --primary-container: #f4dce2;
+      --on-primary-container: #6b0a2a;
+      --secondary: #0d7680;
+      --tertiary: #0f5499;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series, in order of use */
+      --data-1: #990f3d;
+      --data-2: #0d7680;
+      --data-3: #0f5499;
+      --data-4: #9a6312;
+      --data-context: #bfb5a4;
+
+      /* Fonts */
+      --font-headline: 'Bitter', 'Noto Serif TC', serif;
+      --font-body: 'Source Serif 4', 'Noto Serif TC', serif;
+      --font-label: 'Source Sans 3', 'Noto Sans TC', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+
+      /* Shared tokens */
+      --positive: #0d7680;
+      --warning: #9a6312;
+      --focus: #990f3d;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 3vw, 3.625rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      font-optical-sizing: auto;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      border-radius: var(--rounded);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Broadsheet Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+    }
+    h2 {
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.18;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .num {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Treatment 1: Masthead rules */
+    .masthead-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .masthead-desk {
+      color: var(--primary);
+    }
+    .masthead {
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .masthead-lede {
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0;
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      padding-top: var(--space-xs);
+    }
+    .masthead-link {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+    }
+    .masthead-link:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    /* Treatment 3: Column hairlines */
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .columns > * {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-lg);
+      background: transparent;
+    }
+    .columns > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.02em;
+      margin-bottom: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+      line-height: 1.05;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    /* Bare teal delta on --background */
+    .tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: transparent;
+      padding: 0;
+      letter-spacing: 0.02em;
+    }
+
+    /* Treatment 4: Section top rule and claret label */
+    .section-open {
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm) var(--space-lg);
+    }
+    .section-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Era Filter & Chapter Selector */
+    .era-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-md);
+    }
+    .era-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .era-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .era-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .chapter-rail {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+      gap: 0;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    .chapter-tab {
+      text-align: left;
+      background: var(--background);
+      border: 0;
+      border-right: var(--rule-column);
+      border-bottom: var(--rule-column);
+      padding: var(--space-md);
+      min-height: 88px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .chapter-tab:hover {
+      background: var(--surface-container-low);
+    }
+    .chapter-tab.active {
+      background: var(--primary-container);
+      box-shadow: inset 0 3px 0 0 var(--primary);
+    }
+    .chapter-tab.dimmed {
+      opacity: 0.38;
+    }
+    .chapter-tab-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+    .chapter-tab.active .chapter-tab-meta {
+      color: var(--on-primary-container);
+    }
+    .chapter-tab-period {
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .chapter-tab-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.3;
+      color: var(--on-surface);
+    }
+
+    /* Main Chapter Stage: Asymmetric Two-Column Broadsheet Spread */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 0;
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-xl);
+      align-items: start;
+    }
+    .stage-narrative {
+      padding-right: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .stage-atlas {
+      border-left: var(--rule-column);
+      padding-left: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+      position: sticky;
+      top: var(--space-md);
+    }
+
+    .chapter-kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-sm);
+    }
+    .chapter-standfirst {
+      font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0;
+      border-left: 3px solid var(--primary);
+      padding-left: var(--space-md);
+    }
+
+    /* Chapter Subsections & Prose */
+    .narrative-prose {
+      max-width: 65ch;
+    }
+    .sub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      border-top: var(--rule-column);
+      border-bottom: var(--rule-column);
+      padding-block: var(--space-md);
+    }
+    .sub-block {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .sub-block-head {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+    .sub-block h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .sub-block p {
+      font-size: 0.96rem;
+      line-height: 1.58;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Pull Quote */
+    .pull-quote {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-md);
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem);
+      line-height: 1.48;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .pull-quote-note {
+      display: block;
+      margin-top: var(--space-xs);
+      font-family: var(--font-label);
+      font-style: normal;
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    /* Chapter Timeline */
+    .timeline-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: var(--rule-ink);
+    }
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+      gap: var(--space-md);
+      padding-block: var(--space-sm);
+      border-bottom: var(--rule-column);
+      align-items: baseline;
+    }
+    .timeline-date {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--primary);
+    }
+    .timeline-desc {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+
+    /* Chapter Bespoke Analytical Diagram Frame */
+    .diagram-frame {
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .diagram-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .diagram-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--background);
+    }
+    .diagram-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 520px;
+    }
+
+    /* Chapter Switcher Footer Controls */
+    .chapter-pager {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+    }
+    .btn-primary, .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border: 1px solid var(--outline);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-primary:disabled, .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Right Column: Interactive Balkan Vector Atlas */
+    .atlas-header {
+      border-top: var(--rule-section);
+      padding-top: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .atlas-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .map-mode-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .map-mode-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .map-mode-btn.active {
+      background: var(--on-surface);
+      color: var(--background);
+      border-color: var(--on-surface);
+    }
+
+    .map-frame {
+      position: relative;
+      border: var(--rule-ink);
+      background: var(--surface-sea);
+      min-height: 420px;
+      height: 430px;
+      overflow: hidden;
+    }
+    .map-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .map-status-bar {
+      position: absolute;
+      left: var(--space-sm);
+      bottom: var(--space-sm);
+      background: var(--background);
+      border: var(--rule-ink);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-sm);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--outline);
+      display: inline-block;
+    }
+
+    /* Filled newsprint panel (rare object, per Broadsheet rules: no teal text inside!) */
+    .region-dossier {
+      background: var(--surface-container-low);
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .region-dossier-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+    .region-dossier h4 {
+      font-size: 1.08rem;
+      color: var(--on-surface);
+    }
+    .region-dossier p {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .region-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .region-chip-btn {
+      min-height: 36px;
+      padding: 2px var(--space-sm);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .region-chip-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Cross-Chapter Thematic Explorer */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    .theme-col {
+      border-left: var(--rule-column);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .theme-col:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .theme-col:last-child {
+      padding-right: 0;
+    }
+    .theme-jump-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+    }
+    .jump-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .jump-btn:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Master Table Controls & Broadsheet Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      flex: 1 1 240px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.broadsheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-section);
+      text-align: left;
+      font-size: 0.94rem;
+    }
+    table.broadsheet-table thead th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    table.broadsheet-table tbody td {
+      border-bottom: var(--rule-column);
+      padding: var(--space-md);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    table.broadsheet-table tbody tr {
+      transition: background-color var(--dur-micro) var(--ease-out);
+      cursor: pointer;
+    }
+    table.broadsheet-table tbody tr:hover {
+      background: var(--surface-container-low);
+    }
+    table.broadsheet-table tbody tr.active-row {
+      background: var(--primary-container);
+    }
+    .td-ch {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .td-period {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+      color: var(--on-surface-variant);
+    }
+    .td-events {
+      min-width: 240px;
+    }
+    .td-events ul {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+    .td-events li {
+      margin-bottom: var(--space-xs);
+    }
+    .table-empty {
+      padding: var(--space-xl);
+      border-bottom: var(--rule-ink);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Footer / Sources Note */
+    .source-footer {
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Container queries for stage adaptability */
+    .stage-wrapper {
+      container-type: inline-size;
+    }
+    @container (max-width: 920px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-xl);
+      }
+      .stage-narrative {
+        padding-right: 0;
+      }
+      .stage-atlas {
+        border-left: 0;
+        border-top: var(--rule-section);
+        padding-left: 0;
+        padding-top: var(--space-lg);
+        position: static;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .columns > :nth-child(3) {
+        border-left: 0;
+        padding-left: 0;
+      }
+      .columns > :nth-child(3),
+      .columns > :nth-child(4) {
+        border-top: var(--rule-column);
+        padding-top: var(--space-md);
+        margin-top: var(--space-md);
+      }
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+      .theme-col {
+        border-left: 0;
+        border-bottom: var(--rule-column);
+        padding: var(--space-md) 0;
+      }
+      .theme-col:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .columns {
+        grid-template-columns: 1fr;
+      }
+      .columns > * {
+        border-left: 0;
+        padding: var(--space-sm) 0;
+        border-top: var(--rule-column);
+        margin-top: 0;
+      }
+      .columns > :first-child {
+        border-top: 0;
+      }
+      .timeline-item {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+      .map-frame {
+        min-height: 360px;
+        height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Masthead & Opening Thesis -->
+    <header>
+      <div class="masthead-line">
+        <span class="masthead-desk">專題歷史導覽 · 《南斯拉夫》全書檔案</span>
+        <span>巴爾幹半島史綱 · 遠古至公元 2002 年 · 全十一章圖文總覽</span>
+      </div>
+      <div class="masthead">
+        <h1>從巴爾幹群山到十月革命：南斯拉夫的聚合、撕裂與民主轉型</h1>
+        <p class="masthead-lede">
+          一座橫跨歐亞非的戰略橋樑，為何在數千年間成為帝國角力、宗教分界與民族宿怨的「歐洲火藥庫」？本導覽整合全書第一章至第十一章，結合互動地緣版圖、章節結構圖解與跨世紀時間軸，逐章拆解南斯拉夫從古羅馬、鄂圖曼、哈布斯堡、狄托聯邦到二〇〇〇年民主回歸歐洲的完整脈絡。
+        </p>
+        <nav class="masthead-nav" aria-label="全書快速導航">
+          <button type="button" class="masthead-link" onclick="scrollToSection('chapter-explorer')">
+            <i data-lucide="book-open" aria-hidden="true" width="16" height="16"></i>
+            <span>進入十一章互動導覽</span>
+          </button>
+          <button type="button" class="masthead-link" onclick="scrollToSection('thematic-synthesis')">
+            <i data-lucide="layers" aria-hidden="true" width="16" height="16"></i>
+            <span>三大跨章節專題透視</span>
+          </button>
+          <button type="button" class="masthead-link" onclick="scrollToSection('master-table-section')">
+            <i data-lucide="table" aria-hidden="true" width="16" height="16"></i>
+            <span>全書十一章時間軸總表</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Key Figures Strip (Broadsheet hairline columns) -->
+    <section aria-label="全書核心指標">
+      <div class="columns">
+        <div>
+          <div class="metric-label">全書章節架構</div>
+          <div class="metric-value">11 章</div>
+          <div class="tag">遠古地理至公元 2002 年</div>
+        </div>
+        <div>
+          <div class="metric-label">宗教與書寫分界</div>
+          <div class="metric-value">3 大信仰</div>
+          <div class="tag">天主教・東正教・伊斯蘭教</div>
+        </div>
+        <div>
+          <div class="metric-label">前南斯拉夫聯邦</div>
+          <div class="metric-value">6 共和國</div>
+          <div class="tag">狄托維繫 35 年穩定假象</div>
+        </div>
+        <div>
+          <div class="metric-label">民主轉型關鍵時刻</div>
+          <div class="metric-value">2000.10</div>
+          <div class="tag">十月革命推翻米洛塞維奇</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Era Filter & 11-Chapter Selector -->
+    <section id="chapter-explorer" class="section-open">
+      <div class="section-header-row">
+        <div>
+          <span class="section-label">章節切換與時代索引 · CHAPTER INDEX</span>
+          <h2>選擇歷史分期或任一章節深入導覽</h2>
+        </div>
+        <p class="section-sub">
+          點擊下方時代分期篩選章節，或直接切換第 1 至第 11 章。右側互動地圖與章節專題圖解將同步切換對應的地緣格局。
+        </p>
+      </div>
+
+      <div class="era-bar" role="group" aria-label="歷史時代篩選">
+        <button type="button" class="era-btn active" data-era="all" onclick="filterEra('all', this)">全部十一章（全書連貫）</button>
+        <button type="button" class="era-btn" data-era="empire" onclick="filterEra('empire', this)">第一部｜帝國交鋒與民族起源（1–4 章）</button>
+        <button type="button" class="era-btn" data-era="nation" onclick="filterEra('nation', this)">第二部｜民族覺醒與兩次大戰（5–6 章）</button>
+        <button type="button" class="era-btn" data-era="federation" onclick="filterEra('federation', this)">第三部｜共產聯邦與解體戰火（7–8 章）</button>
+        <button type="button" class="era-btn" data-era="transition" onclick="filterEra('transition', this)">第四部｜後共轉型與民主回歸（9–11 章）</button>
+      </div>
+
+      <div id="chapter-rail" class="chapter-rail" role="tablist" aria-label="本書第一章至第十一章列表"></div>
+    </section>
+
+    <!-- Section 2: Interactive Chapter Narrative + Atlas Stage -->
+    <section class="stage-wrapper" aria-live="polite">
+      <div class="stage-grid">
+        <!-- Left: Chapter Narrative, Chronology & Diagram -->
+        <article id="chapter-stage" class="stage-narrative">
+          <!-- Populated dynamically by renderChapter() -->
+        </article>
+
+        <!-- Right: Sticky Balkan Geopolitical Map & Territory Inspector -->
+        <aside class="stage-atlas" aria-label="巴爾幹地緣互動版圖">
+          <div class="atlas-header">
+            <span class="section-label">地緣版圖與文化斷層 · INTERACTIVE ATLAS</span>
+            <h3 id="map-title">巴爾幹半島與前南斯拉夫地理板塊</h3>
+            <p id="map-subtitle" class="section-sub" style="font-size: 0.9rem;">
+              依當前章節標示核心舞台與鄰近帝國／國家，點擊地圖區塊或下方地名即可檢視該地在該時期的歷史角色。
+            </p>
+          </div>
+
+          <div class="atlas-controls" role="group" aria-label="地圖圖層模式">
+            <button type="button" class="map-mode-btn active" data-mode="chapter" onclick="setMapMode('chapter', this)">本章焦點版圖</button>
+            <button type="button" class="map-mode-btn" data-mode="culture" onclick="setMapMode('culture', this)">宗教與字母分界</button>
+            <button type="button" class="map-mode-btn" data-mode="republics" onclick="setMapMode('republics', this)">1991 後諸國格局</button>
+          </div>
+
+          <div id="balkan-map" class="map-frame">
+            <div id="map-status" class="map-status-bar">正在載入 Natural Earth 向量地圖…</div>
+          </div>
+
+          <div id="map-legend" class="map-legend"></div>
+
+          <div id="region-dossier" class="region-dossier">
+            <!-- Populated dynamically -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 3: Cross-Chapter Thematic Lenses -->
+    <section id="thematic-synthesis" class="section-open">
+      <div class="section-header-row">
+        <div>
+          <span class="section-label">跨章節專題串聯 · THEMATIC SYNTHESIS</span>
+          <h2>貫穿全書的三條歷史斷層線</h2>
+        </div>
+        <p class="section-sub">
+          除了依時間順序閱讀十一章，也可從「宗教文化分界」、「外部大國博弈」與「集權／分權與經濟轉型」三條主軸縱向對照。點擊章節按鈕可直接跳轉至該章專題。
+        </p>
+      </div>
+
+      <div class="theme-grid">
+        <div class="theme-col">
+          <span class="section-label">專題軸線 01</span>
+          <h3>宗教、字母與文化斷層</h3>
+          <p>
+            西元 395 年東西羅馬分裂與 11 世紀東西教會徹底決裂，決定了巴爾幹長達千年的文化邊界：西部斯洛文尼亞與克羅埃西亞信奉天主教並使用拉丁字母；東部塞爾維亞與馬其頓信奉東正教並使用基里爾字母；波士尼亞居中融合，並於鄂圖曼時期成為伊斯蘭文化重鎮。到了 1990 年代後共產時期，這條信仰分界再次反映在各國政經轉型的成敗落差上。
+          </p>
+          <div class="theme-jump-row">
+            <button type="button" class="jump-btn" onclick="selectChapter(2)">第 2 章 羅馬分裂</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(3)">第 3 章 伊斯蘭化</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(4)">第 4 章 三教兩字母</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(9)">第 9 章 轉型對比</button>
+          </div>
+        </div>
+
+        <div class="theme-col">
+          <span class="section-label">專題軸線 02</span>
+          <h3>列強干預與「歐洲火藥庫」</h3>
+          <p>
+            從鄂圖曼與哈布斯堡南北分治、1782 年俄奧密約與 1878 年《柏林和約》的列強分贓，到 1914 年薩拉耶佛暗殺引爆第一次世界大戰，巴爾幹的命運始終受制於外部強權的戰略算計。1991 年德國搶先承認斯、克獨立加速聯邦解體，而 1999 年北約 78 天轟炸與《巴爾幹重建計畫》，則宣告西方以「歐洲化」強勢重塑區域秩序。
+          </p>
+          <div class="theme-jump-row">
+            <button type="button" class="jump-btn" onclick="selectChapter(5)">第 5 章 柏林和約</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(6)">第 6 章 一戰與二戰</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(8)">第 8 章 解體外因</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(10)">第 10 章 北約干預</button>
+          </div>
+        </div>
+
+        <div class="theme-col">
+          <span class="section-label">專題軸線 03</span>
+          <h3>中央集權、聯邦危機與民主陣痛</h3>
+          <p>
+            1918 年成立的南斯拉夫王國因塞爾維亞「中央集權」與克羅埃西亞「聯邦制」之爭動盪不已；戰後狄托雖靠游擊戰威望、市場社會主義與不結盟外交維持三十五年穩定，卻在 1980 年逝世時遺留兩百億美元外債。隨著財政矛盾與惡性通膨（1993 年發行五千億鈔票）爆發，直到 2000 年十月革命由學生、工人與教會和平推翻米洛塞維奇，才真正踏上民主轉型。
+          </p>
+          <div class="theme-jump-row">
+            <button type="button" class="jump-btn" onclick="selectChapter(6)">第 6 章 王國危機</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(7)">第 7 章 狄托體制</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(8)">第 8 章 財政解體</button>
+            <button type="button" class="jump-btn" onclick="selectChapter(11)">第 11 章 十月革命</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Complete 11-Chapter Master Reference Table -->
+    <section id="master-table-section" class="section-open">
+      <div class="section-header-row">
+        <div>
+          <span class="section-label">全書總覽對照表 · MASTER CHRONOLOGY</span>
+          <h2>《南斯拉夫》全書十一章核心時間軸與重點一覽</h2>
+        </div>
+        <p class="section-sub">
+          可依關鍵字搜尋特定事件、條約或人物（例如「科索沃」、「狄托」、「柏林和約」、「通膨」），點擊任一列即可跳轉至該章圖文專題。
+        </p>
+      </div>
+
+      <div class="table-controls">
+        <div class="field-group">
+          <label for="table-search" class="field-label">關鍵字篩選（事件、條約、國名、人物）</label>
+          <input id="table-search" class="field-input" type="text" placeholder="輸入關鍵字，例如：科索沃、狄托、柏林和約、十月革命" oninput="filterMasterTable()">
+        </div>
+        <div class="field-group" style="max-width: 280px;">
+          <label for="table-era" class="field-label">歷史分期過濾</label>
+          <select id="table-era" class="field-select" onchange="filterMasterTable()">
+            <option value="all">全部十一章（第 1–11 章）</option>
+            <option value="empire">第一部｜帝國交鋒與民族起源（1–4 章）</option>
+            <option value="nation">第二部｜民族覺醒與兩次大戰（5–6 章）</option>
+            <option value="federation">第三部｜共產聯邦與解體戰火（7–8 章）</option>
+            <option value="transition">第四部｜後共轉型與民主回歸（9–11 章）</option>
+          </select>
+        </div>
+        <button type="button" class="btn-secondary" onclick="resetTableFilters()">重設篩選</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="broadsheet-table" id="master-table">
+          <thead>
+            <tr>
+              <th>章節</th>
+              <th>章節主題</th>
+              <th>核心時期</th>
+              <th>關鍵時間點與歷史事件</th>
+              <th>核心重點摘要</th>
+            </tr>
+          </thead>
+          <tbody id="master-table-body">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+      <div id="table-empty-state" class="table-empty" hidden>
+        <strong>沒有符合篩選條件的章節紀錄。</strong>
+        <p style="margin: 0; color: var(--on-surface-variant);">請嘗試更換關鍵字，或點選「重設篩選」檢視全書全部十一章。</p>
+        <div>
+          <button type="button" class="btn-primary" onclick="resetTableFilters()">顯示全部十一章</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources & Editorial Note -->
+    <footer class="source-footer">
+      <strong>資料來源與收錄範圍說明</strong>
+      <span>
+        本互動導覽網站內容依據《南斯拉夫》全書第一章至第十一章研讀筆記與十一章核心時間軸對照表編撰整合；地圖底圖採用 Natural Earth 公開領域向量幾何資料（world-atlas countries-50m）。
+      </span>
+      <span>
+        編註：依現有掃描來源紀錄，第十一章「邁向民主化回歸歐洲社會」目前收錄至原書第 203 頁為止，第四節後半段關於黑山共和國後續動向與全書結語尚未包含於現有掃描頁數中。
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. FULL 11-CHAPTER DATA (Strictly grounded in user source notes)
+       ===================================================================== */
+    const CHAPTERS = [
+      {
+        num: 1,
+        code: `CH.01`,
+        era: `empire`,
+        eraLabel: `第一部｜帝國交鋒與民族起源`,
+        title: `巴爾幹半島自然地理和民族起源`,
+        period: `遠古 ～ 19 世紀末`,
+        sectionsCount: `全章三節`,
+        standfirst: `從多山破碎的地形與歐亞非戰略樞紐出發，梳理希臘化、羅馬化與 6 至 7 世紀斯拉夫南遷後，塞、克、斯、波黑、黑山、馬其頓等民族的早期形成與歸屬。`,
+        narrative: `巴爾幹半島位於連結歐、亞、非三大洲的戰略要衝，但境內縱橫交錯的多山地形使各地交通受阻，在天然地理屏障下助長了族群與語言的分化。全章分為三節，依序解析地理環境、古代文明與帝國統治，以及各南斯拉夫主要民族的早期演變。從公元前希臘人的地中海與黑海殖民、馬其頓亞歷山大的東征，到羅馬帝國全面佔領巴爾幹，這片土地歷經多層次的文明疊加；直到 6 至 7 世紀斯拉夫人大規模南遷定居，才奠定了日後南斯拉夫各族群的版圖雛形，並於 12 至 14 世紀迎來塞爾維亞尼曼亞王朝、杜山時期的鼎盛以及波黑王國的興起。`,
+        subsections: [
+          {
+            kicker: `第一節｜自然地理環境`,
+            title: `戰略樞紐與多山隔絕`,
+            body: `半島東接黑海、南臨地中海、西瀕亞得里亞海，是帝國必爭的歐亞橋樑；然而破碎山地阻隔各地往來，使不同山谷與盆地各自發展出獨立政治體與認同。`
+          },
+          {
+            kicker: `第二節｜古代文明洗禮`,
+            title: `希臘化與羅馬帝國統治`,
+            body: `前 8 至前 6 世紀希臘人沿海岸建立殖民地；前 338 年馬其頓控制全希臘並開啟亞歷山大東征；前 168 年至西元 1 世紀羅馬全面征服並納入行省體系。`
+          },
+          {
+            kicker: `第三節｜民族起源與建國`,
+            title: `斯拉夫南遷與中世紀王國`,
+            body: `6 至 7 世紀斯拉夫部落大規模遷入巴爾幹，逐步分化為塞爾維亞、克羅埃西亞、斯洛文尼亞、波黑、黑山與馬其頓；12 至 14 世紀塞爾維亞尼曼亞王朝與波黑王國先後成形。`
+          }
+        ],
+        quote: `多山地形既是抵禦外敵的屏障，也是阻礙民族統合的天然界線，使巴爾幹成為「民族馬賽克」的溫床。`,
+        quoteNote: `第一章核心地理命題`,
+        timeline: [
+          { date: `前 8–前 6 世紀`, text: `希臘人向地中海東部與黑海沿岸殖民，將希臘文明帶入巴爾幹邊緣。` },
+          { date: `前 338 年`, text: `馬其頓控制全希臘，亞歷山大隨後東征，擴大巴爾幹在歐亞秩序中的能見度。` },
+          { date: `前 168 年–西元 1 世紀`, text: `羅馬逐步征服並全面佔領巴爾幹，建立道路網與行省行政體系。` },
+          { date: `6–7 世紀`, text: `斯拉夫人大規模遷入巴爾幹半島，重塑半島人口結構與語言基底。` },
+          { date: `12–14 世紀`, text: `塞爾維亞尼曼亞建國、杜山時期達到中世紀鼎盛；波黑王國亦相繼興起。` }
+        ],
+        summary: `介紹巴爾幹的戰略樞紐位置與多山地形（助長民族分化）；梳理希臘化、羅馬化及斯拉夫南遷後，塞、克、斯、波黑、黑山、馬其頓等民族的早期形成與歸屬。`,
+        mapFocus: {
+          primary: [`Serbia`, `Croatia`, `Slovenia`, `Bosnia`, `Montenegro`, `North Macedonia`],
+          secondary: [`Greece`, `Bulgaria`, `Albania`],
+          pins: [`Belgrade`, `Skopje`, `Sarajevo`, `Zagreb`],
+          caption: `強調 6–7 世紀斯拉夫南遷範圍與中世紀塞爾維亞尼曼亞王朝、波黑王國之早期核心地帶，以及希臘、馬其頓古典文明南緣。`
+        },
+        diagramType: `ch1`
+      },
+      {
+        num: 2,
+        code: `CH.02`,
+        era: `empire`,
+        eraLabel: `第一部｜帝國交鋒與民族起源`,
+        title: `從羅馬帝國到拜占庭帝國`,
+        period: `西元前 2 世紀 ～ 15 世紀`,
+        sectionsCount: `全章三節`,
+        standfirst: `西元 395 年羅馬帝國東西分治與 11 世紀教會大分裂，沿著德里納河一線劃下了貫穿巴爾幹千年的宗教與字母鴻溝。`,
+        narrative: `在斯拉夫人定居之前，羅馬帝國的政治與宗教演變已預先在巴爾幹埋下兩套截然不同的文明軌道。西元 313 年《米蘭敕令》使基督教合法化，395 年帝國正式分裂為西羅馬與東羅馬（拜占庭），巴爾幹恰好橫跨兩大帝國的界線。11 世紀初東西教會徹底分裂後，西部（斯洛文尼亞、克羅埃西亞）歸屬羅馬天主教與拉丁字母文化圈；東部（塞爾維亞、馬其頓）則納入拜占庭東正教與基里爾字母體系；而居於中部的波士尼亞則呈現融合格局。隨著拜占庭國勢衰落，1389 年科索沃戰役重創塞爾維亞，1459 年與 1463 年塞爾維亞與波士尼亞相繼淪於鄂圖曼帝國。`,
+        subsections: [
+          {
+            kicker: `第一節｜帝國雙軌`,
+            title: `395 年東西羅馬分裂`,
+            body: `西羅馬承襲拉丁羅馬法與西部行省傳統，東羅馬（拜占庭）以君士坦丁堡為中心延續希臘化行政與帝國正統，巴爾幹被迫一分為二。`
+          },
+          {
+            kicker: `第二節｜教會鴻溝`,
+            title: `宗教信仰與文字系統的分流`,
+            body: `11 世紀初東西教會正式分裂：西部斯、克信奉天主教並用拉丁字母；東部塞、馬信奉東正教並用基里爾字母；波黑則居中融合兩者影響。`
+          },
+          {
+            kicker: `第三節｜中世紀終章`,
+            title: `科索沃戰役與鄂圖曼南下`,
+            body: `拜占庭式微後，新興巴爾幹諸國未能長期聯合抵禦外敵。1389 年科索沃戰役塞爾維亞戰敗，1459 與 1463 年塞、波相繼淪陷。`
+          }
+        ],
+        quote: `西部信奉天主教並用拉丁字母，東部信奉東正教並用基里爾字母——一條帝國邊界演化為千年的文化鴻溝。`,
+        quoteNote: `第二章宗教與書寫分界總結`,
+        timeline: [
+          { date: `313 年`, text: `《米蘭敕令》頒布，基督教在羅馬帝國境內合法化。` },
+          { date: `395 年`, text: `羅馬帝國正式分裂為西羅馬帝國與東羅馬（拜占庭）帝國。` },
+          { date: `476 年`, text: `西羅馬帝國滅亡，西部南斯拉夫地區轉入日耳曼與中歐天主教勢力影響。` },
+          { date: `11 世紀初`, text: `東西教會徹底分裂，深化天主教與東正教在巴爾幹的文化對立。` },
+          { date: `1389 年`, text: `科索沃戰役爆發，塞爾維亞軍隊戰敗，成為民族記憶中的悲劇象徵。` },
+          { date: `1459 / 1463 年`, text: `塞爾維亞與波士尼亞相繼淪為鄂圖曼帝國領土。` }
+        ],
+        summary: `東西羅馬與教會分裂塑造了巴爾幹長期的文化鴻溝：西部（斯、克）信奉天主教並用拉丁字母，東部（塞、馬）信奉東正教並用基里爾字母，波黑則居中融合。`,
+        mapFocus: {
+          primary: [`Slovenia`, `Croatia`, `Serbia`, `North Macedonia`, `Bosnia`],
+          secondary: [`Italy`, `Greece`, `Turkey`],
+          pins: [`Zagreb`, `Belgrade`, `Kosovo Polje`, `Constantinople`],
+          caption: `呈現東西羅馬與東西教會分界線：西側天主教（斯、克）與東側東正教（塞、馬），以及 1389 年科索沃戰場位置。`
+        },
+        diagramType: `ch2`
+      },
+      {
+        num: 3,
+        code: `CH.03`,
+        era: `empire`,
+        eraLabel: `第一部｜帝國交鋒與民族起源`,
+        title: `鄂圖曼帝國征服時代`,
+        period: `14 世紀 ～ 1922 年`,
+        sectionsCount: `全章三節`,
+        standfirst: `從 1453 年攻陷君士坦丁堡到蘇萊曼大帝的極盛，鄂圖曼以「三層臣民制」與「町碼兒」封邑維繫數世紀統治，卻也加深了穆斯林與基督徒的族群隔閡。`,
+        narrative: `第三章依序剖析鄂圖曼帝國在巴爾幹半島的軍事擴張與衰落、殖民統治制度的建立與崩解，以及伊斯蘭文化在當地落地生根後對族群關係的深遠影響。鄂圖曼軍隊在 1361 年奪取亞德里安堡、1389 年於科索沃大敗巴爾幹聯軍，並在 1453 年攻陷君士坦丁堡滅亡拜占庭，於 1520 至 1566 年蘇萊曼一世時期達於極盛。帝國透過三層臣民制、「町碼兒」（Timar）軍事封邑制與新兵軍團（Janissary）有效管治廣大疆域。然而隨著 1683 年維也納戰敗與 1699 年《卡爾洛維茨條約》割地，帝國由盛轉衰，最終在 1912 至 1913 年巴爾幹戰爭中結束對巴爾幹的統治。`,
+        subsections: [
+          {
+            kicker: `第一節｜軍事擴張與轉折`,
+            title: `從亞德里安堡到維也納挫敗`,
+            body: `1361 年起鄂圖曼節節推進，蘇萊曼一世時期達到極盛；但 1683 年圍攻維也納失利與 1699 年割地條約後，帝國被迫轉入守勢。`
+          },
+          {
+            kicker: `第二節｜帝國統治機制`,
+            title: `三層臣民制、「町碼兒」與新兵軍團`,
+            body: `帝國以宗教與軍事身分劃分三層臣民，結合「町碼兒」封邑徵收軍役與賦稅，並建立新兵軍團；制度腐化後即引發地方豪強割據與農民反抗。`
+          },
+          {
+            kicker: `第三節｜社會與族群影響`,
+            title: `伊斯蘭文化落地與族群分居`,
+            body: `伊斯蘭文化在巴爾幹生根並與基督教族群分居自治；這種安排雖維持數世紀治安，卻固化了宗教階層與日後民族矛盾。`
+          }
+        ],
+        quote: `鄂圖曼殖民制度雖維持了數世紀的秩序與治安，卻讓伊斯蘭與基督教族群長期分居，加深了無法消弭的隔閡。`,
+        quoteNote: `第三章族群關係評估`,
+        timeline: [
+          { date: `1361 / 1389 年`, text: `鄂圖曼奪取亞德里安堡，並在科索沃戰役大敗巴爾幹聯軍。` },
+          { date: `1453 年`, text: `攻陷君士坦丁堡，存在千年的拜占庭帝國滅亡。` },
+          { date: `1520–1566 年`, text: `蘇萊曼一世統治時期，鄂圖曼帝國疆域與制度達於極盛。` },
+          { date: `1683 / 1699 年`, text: `維也納戰敗後簽署《卡爾洛維茨條約》割地，帝國由盛轉衰。` },
+          { date: `1912–1913 年`, text: `兩次巴爾幹戰爭爆發，正式結束鄂圖曼在巴爾幹半島的統治。` }
+        ],
+        summary: `剖析鄂圖曼三層臣民制、「町碼兒」封邑與新兵軍團由盛轉衰的過程；伊斯蘭文化落地並與基督教族群分居，雖維持數世紀治安，卻也加深族群隔閡。`,
+        mapFocus: {
+          primary: [`Bosnia`, `Serbia`, `North Macedonia`, `Montenegro`, `Bulgaria`],
+          secondary: [`Turkey`, `Greece`, `Austria`, `Hungary`],
+          pins: [`Constantinople`, `Sarajevo`, `Belgrade`, `Vienna`],
+          caption: `展示鄂圖曼在巴爾幹的核心統治區（波黑、塞爾維亞、馬其頓）與北界進抵維也納的歷史對峙線。`
+        },
+        diagramType: `ch3`
+      },
+      {
+        num: 4,
+        code: `CH.04`,
+        era: `empire`,
+        eraLabel: `第一部｜帝國交鋒與民族起源`,
+        title: `哈布斯堡王朝對鄂圖曼帝國的挑戰`,
+        period: `16 世紀 ～ 19 世紀初`,
+        sectionsCount: `全章專論`,
+        standfirst: `奧地利哈布斯堡與鄂圖曼兩大帝國南北分治巴爾幹，採行「分化治理」策略，塑造「三大宗教、三種語言、兩種字母」的複雜格局。`,
+        narrative: `1519 年查理五世使哈布斯堡王朝躍升為歐洲最大帝國，並在 1526 年莫哈契戰役後將克羅埃西亞納入奧地利版圖。1683 至 1699 年間，反土「神聖同盟」首次大舉反攻並分割鄂圖曼領地，期間大量塞爾維亞人向北遷徙進入哈布斯堡境內，間接使科索沃地區的阿爾巴尼亞族成為多數。其後 1782 年俄奧密約圖謀瓜分巴爾幹，直到 1815 年維也納會議「神聖同盟」與 1823 年英國承認希臘交戰國地位，巴爾幹正式成為歐洲列強角力場。兩大帝國在南北分治中分別採用「分化治理」——奧匈在邊境設立軍事「邊屯區」，鄂圖曼則以稅賦優惠誘導改信伊斯蘭教，共同形成「三大宗教、三種語言、兩種字母」的裂解格局，埋下日後衝突種子。`,
+        subsections: [
+          {
+            kicker: `南北邊境重組`,
+            title: `莫哈契戰役與塞人北遷`,
+            body: `1526 年克羅埃西亞歸屬奧地利；1683–1699 年反土戰事引發塞爾維亞人大規模北遷，徹底改變了科索沃與伏伊伏丁那的族群人口比例。`
+          },
+          {
+            kicker: `分化治理術`,
+            title: `邊屯區與稅制誘因`,
+            body: `哈布斯堡招募南遷塞人戍守軍事「邊屯區」（Krajina），使其與當地克羅埃西亞人產生權責摩擦；鄂圖曼則以租稅減免誘導部分人口改信伊斯蘭教。`
+          },
+          {
+            kicker: `大國密約介入`,
+            title: `俄奧密約與維也納體系`,
+            body: `1782 年俄奧密約企圖瓜分巴爾幹；1815 年維也納會議後「神聖同盟」壓抑民族自決，而英國於 1823 年承認希臘交戰國地位，預示列強博弈加劇。`
+          }
+        ],
+        quote: `兩大帝國南北分治形成了「三大宗教、三種語言、兩種字母」的格局，並以邊屯區與稅制分化治理，埋下數百年衝突種子。`,
+        quoteNote: `第四章格局診斷`,
+        timeline: [
+          { date: `1519 年`, text: `查理五世登基，使哈布斯堡王朝成為歐洲最具影響力的龐大帝國。` },
+          { date: `1526 年`, text: `莫哈契戰役後，克羅埃西亞正式歸入奧地利哈布斯堡統治體系。` },
+          { date: `1683–1699 年`, text: `反土「神聖同盟」首次反攻分割鄂圖曼；塞爾維亞人北遷，使科索沃阿族成為多數。` },
+          { date: `1782 年`, text: `俄羅斯與奧地利締結密約，規劃未來瓜分巴爾幹半島之勢力範圍。` },
+          { date: `1815 / 1823 年`, text: `維也納會議組成「神聖同盟」維持保守秩序；英國於 1823 年承認希臘交戰國地位。` }
+        ],
+        summary: `兩大帝國南北分治形成「三大宗教、三種語言、兩種字母」格局，並採「分化治理」（奧匈設邊屯區、鄂圖曼以稅誘改信伊斯蘭教），埋下日後衝突種子。`,
+        mapFocus: {
+          primary: [`Croatia`, `Slovenia`, `Austria`, `Hungary`, `Serbia`],
+          secondary: [`Bosnia`, `Turkey`, `Greece`, `Albania`],
+          pins: [`Vienna`, `Zagreb`, `Belgrade`, `Kosovo Polje`],
+          caption: `標示哈布斯堡北翼（奧、匈、斯、克）與鄂圖曼南翼之交界邊屯區，以及塞人北遷後科索沃人口轉變的關鍵區域。`
+        },
+        diagramType: `ch4`
+      },
+      {
+        num: 5,
+        code: `CH.05`,
+        era: `nation`,
+        eraLabel: `第二部｜民族覺醒與兩次大戰`,
+        title: `十九世紀各民族獨立建國運動`,
+        period: `1804 年 ～ 19 世紀末`,
+        sectionsCount: `全章三節`,
+        standfirst: `「泛斯拉夫主義」喚醒了南斯拉夫各民族的獨立渴望，卻同時面臨俄羅斯擴張野心與 1878 年《柏林和約》列強「分贓」的雙重考驗。`,
+        narrative: `第五章分為三節，探討「泛斯拉夫主義」思潮的興起與變質、「巴爾幹同盟」及俄土戰爭下的列強博弈，以及各主要民族追求獨立建國的艱辛歷程。19 世紀初塞爾維亞率先於 1804 至 1817 年展開兩階段獨立戰爭；1830 年代克羅埃西亞發起「伊利里亞運動」凝聚南斯拉夫文化認同；但 1844 年加拉沙寧提出「大塞爾維亞」藍圖，已顯露未來領土整合中的霸權隱憂。1848 年布拉格會議提升了斯拉夫民族向心力，1866 至 1868 年間更組成以塞爾維亞為中心的「巴爾幹同盟」。然而泛斯拉夫主義卻逐漸遭沙俄轉化為地緣擴張工具，最終在 1875 至 1878 年東方危機與俄土戰爭後的《柏林和約》中，列強雖承認塞、黑、羅獨立，卻將波黑交由奧匈管轄，引發更強烈的建國運動。`,
+        subsections: [
+          {
+            kicker: `第一節｜思潮興起與變質`,
+            title: `泛斯拉夫主義與「大塞爾維亞」`,
+            body: `1830 年代克國「伊利里亞運動」與 1848 年布拉格會議鼓舞斯拉夫團結，但俄羅斯藉此向南擴張，且 1844 年「大塞爾維亞」構想埋下族際張力。`
+          },
+          {
+            kicker: `第二節｜同盟與列強分贓`,
+            title: `巴爾幹同盟與《柏林和約》`,
+            body: `1866–1868 年「巴爾幹同盟」試圖聯合抗土；但 1878 年《柏林和約》在承認塞、黑、羅獨立的同時把波黑交奧匈管轄，被當地視為列強分贓。`
+          },
+          {
+            kicker: `第三節｜各民族建國路徑`,
+            title: `塞爾維亞獨立與跨族願景`,
+            body: `塞爾維亞透過 1804–1817 年兩階段戰爭率先贏得自治與獨立，成為推動南部斯拉夫獨立的火車頭，卻也與奧匈治下的克、斯形成路線差異。`
+          }
+        ],
+        quote: `《柏林和約》承認了塞爾維亞與黑山獨立，卻把波黑交予奧匈管轄，列強「分贓」反而催生了更激進的民族獨立浪潮。`,
+        quoteNote: `第五章列強博弈關鍵轉折`,
+        timeline: [
+          { date: `1804–1817 年`, text: `塞爾維亞發動兩階段獨立戰爭，動搖鄂圖曼在巴爾幹北部的統治根基。` },
+          { date: `1830 年代`, text: `克羅埃西亞發起「伊利里亞運動」，推動南部斯拉夫語言與文化復興。` },
+          { date: `1844 年`, text: `塞爾維亞政治家加拉沙寧提出「大塞爾維亞」政治藍圖。` },
+          { date: `1848 年`, text: `布拉格全斯拉夫會議召開，提升各斯拉夫民族的政治向心力。` },
+          { date: `1866–1868 年`, text: `巴爾幹諸邦組成以塞爾維亞為中心的「巴爾幹同盟」。` },
+          { date: `1875–1878 年`, text: `東方危機與俄土戰爭爆發；1878 年《柏林和約》承認塞、黑、羅獨立，波黑交奧匈管轄。` }
+        ],
+        summary: `泛斯拉夫主義喚醒民族意識，但遭俄羅斯轉化為擴張工具；《柏林和約》承認塞、黑、羅獨立並將波黑交奧匈管轄，列強「分贓」促使各民族追求獨立建國。`,
+        mapFocus: {
+          primary: [`Serbia`, `Montenegro`, `Romania`, `Bosnia`],
+          secondary: [`Croatia`, `Austria`, `Russia`, `Turkey`],
+          pins: [`Belgrade`, `Podgorica`, `Sarajevo`, `Zagreb`],
+          caption: `聚焦 1878 年《柏林和約》後正式獨立的塞爾維亞、黑山與羅馬尼亞，以及被交由奧匈帝國管轄的波士尼亞—黑塞哥維那。`
+        },
+        diagramType: `ch5`
+      },
+      {
+        num: 6,
+        code: `CH.06`,
+        era: `nation`,
+        eraLabel: `第二部｜民族覺醒與兩次大戰`,
+        title: `從巴爾幹戰爭到第二次世界大戰`,
+        period: `1908 ～ 1945 年`,
+        sectionsCount: `全章三節`,
+        standfirst: `薩拉耶佛的一聲槍響點燃了第一次世界大戰；戰後誕生了第一個南斯拉夫王國，卻因集權與聯邦之爭陷入分裂，最終在二戰淪陷與「烏斯塔夏」種族屠殺中留下極深血仇。`,
+        narrative: `第六章敘述二十世紀初巴爾幹半島如何因列強角逐與民族衝突成為「歐洲火藥庫」。1908 至 1909 年奧匈帝國正式兼併波黑引發「波士尼亞危機」，隨後 1912 至 1913 年爆發兩次巴爾幹戰爭，終於在 1914 年 6 月 28 日薩拉耶佛暗殺事件後引爆第一次世界大戰。戰後於 1918 年 12 月 1 日建立「塞爾維亞人、克羅埃西亞人和斯洛文尼亞人王國」（1929 年改稱南斯拉夫王國並實行君主獨裁）。然而王國內部塞爾維亞主張「中央集權」與克羅埃西亞要求「聯邦制」的根本衝突始終無法調和。1941 年 4 月納粹德軍攻佔並瓜分南國，親軸心的克羅埃西亞「烏斯塔夏」政權對塞族展開慘烈屠殺，為半世紀後的解體戰爭種下難以癒合的歷史血仇。`,
+        subsections: [
+          {
+            kicker: `第一節｜歐洲火藥庫引爆`,
+            title: `波士尼亞危機至薩拉耶佛暗殺`,
+            body: `1908 年奧匈兼併波黑點燃塞、奧敵對，經歷 1912–1913 年兩次巴爾幹戰爭重劃版圖後，1914 年 6 月 28 日奧儲斐迪南在薩拉耶佛遇刺引爆一戰。`
+          },
+          {
+            kicker: `第二節｜第一南斯拉夫王國`,
+            title: `「中央集權 vs. 聯邦制」的結構死結`,
+            body: `1918 年統一建國後，塞爾維亞主導的中央集權遭到克羅埃西亞聯邦派抵制；1929 年改稱南斯拉夫王國並實施君主獨裁，政治動盪仍持續惡化。`
+          },
+          {
+            kicker: `第三節｜二戰淪陷與血仇`,
+            title: `德軍瓜分與「烏斯塔夏」屠殺`,
+            body: `1941 年 4 月軸心國閃擊並肢解南斯拉夫王國，克羅埃西亞法西斯組織「烏斯塔夏」建立傀儡政權並大規模屠殺塞族，成為後來內戰動員的歷史創傷。`
+          }
+        ],
+        quote: `第一個南斯拉夫王國在塞、克「中央集權 vs. 聯邦制」的長期撕扯中動盪不斷，二戰期間的種族屠殺更種下極深血仇。`,
+        quoteNote: `第六章王國崩解之因`,
+        timeline: [
+          { date: `1908–1909 年`, text: `奧匈帝國正式兼併波士尼亞—黑塞哥維那，引爆「波士尼亞危機」。` },
+          { date: `1912–1913 年`, text: `兩次巴爾幹戰爭爆發，鄂圖曼退出巴爾幹，塞爾維亞疆域擴大但與保加利亞交惡。` },
+          { date: `1914 年 6 月 28 日`, text: `薩拉耶佛暗殺事件發生，直接引爆第一次世界大戰。` },
+          { date: `1918 年 12 月 1 日`, text: `成立「塞爾維亞人、克羅埃西亞人和斯洛文尼亞人王國」，南斯拉夫首次政治統一。` },
+          { date: `1929 年`, text: `改稱「南斯拉夫王國」，國王亞歷山大廢除憲法實行君主獨裁。` },
+          { date: `1941 年 4 月`, text: `德軍攻佔並瓜分南國，克羅埃西亞「烏斯塔夏」政權對塞族展開種族屠殺。` }
+        ],
+        summary: `巴爾幹成「歐洲火藥庫」點燃一戰；戰後建立的第一個南斯拉夫王國因塞、克「中央集權 vs. 聯邦制」衝突動盪不斷，二戰淪陷期間的種族屠殺更種下極深血仇。`,
+        mapFocus: {
+          primary: [`Bosnia`, `Serbia`, `Croatia`, `Slovenia`],
+          secondary: [`Austria`, `Hungary`, `Bulgaria`, `Italy`],
+          pins: [`Sarajevo`, `Belgrade`, `Zagreb`, `Ljubljana`],
+          caption: `聚焦 1914 年一戰引爆點薩拉耶佛、1918 年建立的塞克斯王國核心版圖，以及 1941 年軸心國瓜分與烏斯塔夏衝突區。`
+        },
+        diagramType: `ch6`
+      },
+      {
+        num: 7,
+        code: `CH.07`,
+        era: `federation`,
+        eraLabel: `第三部｜共產聯邦與解體戰火`,
+        title: `狄托領導下的南斯拉夫共黨政權`,
+        period: `1941 ～ 1991 年`,
+        sectionsCount: `全章三節`,
+        standfirst: `狄托憑藉反法西斯游擊戰威望、1948 年與史達林決裂、市場社會主義與不結盟外交維繫了三十五年穩定，但這只是高壓體制下的威權假象。`,
+        narrative: `第七章探討二戰後南共如何建立政權並走出一條獨立於莫斯科之外的社會主義道路。1945 年 11 月南斯拉夫廢除君主，成立由六個共和國組成的聯邦；1948 年 6 月南共與蘇聯決裂，開創獨樹一格的「狄托主義」，在內政推動「工人自治」與市場社會主義，外交上則於 1961 年在貝爾格萊德召開首次不結盟國家高峰會，左右逢源獲得西方援助。然而三十五年的和諧實為威權高壓下的穩定假象——1980 年 5 月 4 日狄托逝世時，留給國家高達兩百億美元的龐大外債。隨著經濟惡化與米洛塞維奇操弄塞爾維亞民族主義崛起，1990 年 4 至 5 月斯洛文尼亞與克羅埃西亞率先在多黨選舉中非共化勝選，聯邦與邦聯之爭無法收拾，終於在 1991 年 6 月 25 日斯、克宣布獨立後引爆內戰。`,
+        subsections: [
+          {
+            kicker: `第一節｜政權建立與蘇南決裂`,
+            title: `六共和國聯邦與「狄托主義」`,
+            body: `憑藉二戰游擊戰的自主解放威望，狄托於 1945 年建立聯邦並於 1948 年勇敢對抗史達林，贏得國內跨族支持與西方戰略青睞。`
+          },
+          {
+            kicker: `第二節｜內政與外交雙軌`,
+            title: `市場社會主義與不結盟運動`,
+            body: `內政擺脫蘇聯式僵化計畫經濟，外銷與觀光活絡；外交上主導 1961 年貝爾格萊德不結盟峰會，在冷戰兩極間取得獨特地位。`
+          },
+          {
+            kicker: `第三節｜強人謝幕與危機引爆`,
+            title: `兩百億外債與斯、克非共化`,
+            body: `1980 年狄托逝世留下兩百億美元外債與領導真空；面對米洛塞維奇中央化企圖，1990 年斯、克非共政黨勝選並於 1991 年宣告獨立。`
+          }
+        ],
+        quote: `狄托憑游擊戰威望、蘇南決裂、市場社會主義與不結盟外交維持了三十五年穩定，但實為高壓統治下的威權假象。`,
+        quoteNote: `第七章體制本質評價`,
+        timeline: [
+          { date: `1945 年 11 月`, text: `成立六共和國聯邦（斯、克、波黑、黑山、塞、馬），正式廢除君主制。` },
+          { date: `1948 年 6 月`, text: `南共遭到蘇聯情報局開除並與史達林決裂，開創獨立自主的「狄托主義」。` },
+          { date: `1961 年`, text: `貝爾格萊德舉辦首次不結盟國家高峰會，奠定南國冷戰外交特殊地位。` },
+          { date: `1980 年 5 月 4 日`, text: `狄托逝世，遺留兩百億美元外債與各共和國間失衡的權力結構。` },
+          { date: `1990 年 4–5 月`, text: `斯洛文尼亞與克羅埃西亞率先舉行多黨民主選舉並實現非共化。` },
+          { date: `1991 年 6 月 25 日`, text: `斯、克兩國正式宣布脫離聯邦獨立，南斯拉夫內戰隨即爆發。` }
+        ],
+        summary: `狄托憑游擊戰威望、蘇南決裂、市場社會主義與不結盟外交維持三十五年穩定，但實為威權假象；逝世後經濟惡化與米洛塞維奇崛起，引發聯邦與邦聯之爭。`,
+        mapFocus: {
+          primary: [`Slovenia`, `Croatia`, `Bosnia`, `Serbia`, `Montenegro`, `North Macedonia`],
+          secondary: [`Italy`, `Austria`, `Hungary`, `Bulgaria`, `Albania`],
+          pins: [`Belgrade`, `Ljubljana`, `Zagreb`, `Sarajevo`, `Skopje`, `Podgorica`],
+          caption: `完整呈現狄托體制下的六個加盟共和國，以及 1991 年 6 月率先宣布獨立的斯洛文尼亞與克羅埃西亞。`
+        },
+        diagramType: `ch7`
+      },
+      {
+        num: 8,
+        code: `CH.08`,
+        era: `federation`,
+        eraLabel: `第三部｜共產聯邦與解體戰火`,
+        title: `南斯拉夫解體的內外在因素和影響`,
+        period: `1990 ～ 1995 年`,
+        sectionsCount: `全章專論`,
+        standfirst: `當聯邦內部累積的財政怨懟、歷史血仇與大塞爾維亞主義，撞上冷戰結束、德國搶先承認獨立與歐美俄的消極牽制，聯邦在數月內全面瓦解。`,
+        narrative: `第八章系統性剖析南斯拉夫聯邦在 1991 年崩解的內在結構與外部催化因素。1991 年 5 月至 12 月，聯邦主席團主席梅西奇與總理馬克維奇相繼辭職，宣告聯邦中央政府徹底癱瘓；11 月 20 日馬其頓宣布獨立；12 月 23 日德國搶先外交承認斯洛文尼亞與克羅埃西亞獨立，使歐盟協調破局；緊接著 1992 年 3 月波黑公投獨立，引爆長達四十四個月、死傷最為慘烈的波黑內戰。作者將解體歸納為三大內因（富裕的斯、克率先非共化且不滿長期補貼貧窮共和國的財政負擔；二戰留下的歷史深仇與民族主義動員；米洛塞維奇復活「大塞爾維亞主義」）與三大外因（東歐民主化骨牌浪潮、德國搶先承認獨立、歐盟大國彼此猜忌與美俄初期的消極牽制）。`,
+        subsections: [
+          {
+            kicker: `內在構造因素`,
+            title: `財政負擔、歷史深仇與大塞主義`,
+            body: `經濟較發達的斯、克拒絕繼續承擔聯邦財政移轉重擔；加上各派政客操弄二戰屠殺記憶，與塞爾維亞當局重拾大塞爾維亞民族主義，令妥協空間歸零。`
+          },
+          {
+            kicker: `外在催化因素`,
+            title: `東歐浪潮與德國搶先承認`,
+            body: `冷戰結束削弱西方維持統一南國的戰略誘因；1991 年 12 月德國搶先承認斯、克獨立，歐盟大國各自盤算，美俄亦未在初期有效介入調停。`
+          },
+          {
+            kicker: `連鎖衝擊`,
+            title: `聯邦癱瘓與波黑 44 個月內戰`,
+            body: `梅西奇與馬克維奇辭職象徵中央停擺，馬其頓和平脫離後，民族混居最複雜的波黑於 1992 年 3 月公投獨立，隨即陷入 44 個月殘酷戰火。`
+          }
+        ],
+        quote: `內有斯、克對財政負擔的不滿與大塞爾維亞主義復活，外有德國搶先承認與歐盟猜忌，聯邦政府在 1991 年底全面癱瘓。`,
+        quoteNote: `第八章解體因果診斷`,
+        timeline: [
+          { date: `1991 年 5–12 月`, text: `聯邦領導人梅西奇與總理馬克維奇相繼辭職，南斯拉夫聯邦政府實質癱瘓。` },
+          { date: `1991 年 11 月 20 日`, text: `馬其頓舉行公投後正式宣布和平脫離南斯拉夫聯邦獨立。` },
+          { date: `1991 年 12 月 23 日`, text: `德國搶先外交承認斯洛文尼亞與克羅埃西亞獨立，歐盟內部協調破裂。` },
+          { date: `1992 年 3 月`, text: `波士尼亞—黑塞哥維那公投獨立，隨即引爆長達四十四個月的內戰。` }
+        ],
+        summary: `內因：斯、克率先非共化與不滿財政負擔、歷史深仇與民族主義、大塞爾維亞主義復活。外因：東歐民主化浪潮、德國搶先承認、歐盟大國猜忌與美俄消極牽制。`,
+        mapFocus: {
+          primary: [`Bosnia`, `Croatia`, `Slovenia`, `North Macedonia`],
+          secondary: [`Serbia`, `Montenegro`, `Germany`, `Austria`],
+          pins: [`Sarajevo`, `Zagreb`, `Ljubljana`, `Skopje`, `Belgrade`],
+          caption: `標示 1991 年底相繼獨立的斯、克、馬三國，以及 1992 年陷入四十四個月內戰的波黑核心戰區。`
+        },
+        diagramType: `ch8`
+      },
+      {
+        num: 9,
+        code: `CH.09`,
+        era: `transition`,
+        eraLabel: `第四部｜後共轉型與民主回歸`,
+        title: `後共產主義時期前南斯拉夫各共和國發展情勢`,
+        period: `1990 ～ 1998 年`,
+        sectionsCount: `全章四節＋總結`,
+        standfirst: `分裂五年後形成鮮明對比：鄰近西歐、信奉天主教的斯洛文尼亞與克羅埃西亞轉型趨穩，馬其頓受困邊界與阿族問題，波黑則呈現「表面統一、實質分裂」。`,
+        narrative: `第九章分為四節，逐一檢視克羅埃西亞、斯洛文尼亞、馬其頓與波士尼亞—黑塞哥維那四個獨立國家的政經轉型，並在章末總結全區的發展趨勢。斯洛文尼亞憑藉單一民族結構與深厚工業基礎，將通膨成功降至 9.3%，於 1996 年 6 月與歐體簽署《準會員國協定》，成為轉型典範；克羅埃西亞歷經 1994 年《華盛頓協定》與 1997 年 7 月收復東斯拉沃尼亞後，政局亦逐步穩固。相較之下，馬其頓雖於 1993 年 4 月以 FYROM 名義加入聯合國，卻長期飽受希臘經濟封鎖與國內阿爾巴尼亞族訴求掣肘；而波黑雖於 1995 年底透過《岱頓協定》終結內戰，戰後卻陷入穆克聯邦與塞族共和國並立的「表面統一、實質分裂」困境。`,
+        subsections: [
+          {
+            kicker: `第一、二節｜西歐導向雙雄`,
+            title: `斯洛文尼亞與克羅埃西亞`,
+            body: `信奉天主教、受西方文化影響的斯、克兩國工商業發達且政局較穩：斯國通膨壓低至 9.3% 並邁向歐盟；克國簽署《華盛頓協定》並於 1997 年完整收復國土。`
+          },
+          {
+            kicker: `第三節｜夾縫中的新國`,
+            title: `馬其頓的外交與族群掣肘`,
+            body: `馬其頓雖和平獨立並於 1993 年以 FYROM 暫稱加入聯合國，但國名與旗幟爭議遭希臘封鎖邊界，國內阿族自治問題亦持續考驗政局穩定。`
+          },
+          {
+            kicker: `第四節與全章總結｜區域對比`,
+            title: `波黑分裂現實與信仰經濟落差`,
+            body: `1995 年《岱頓協定》止戰卻讓波黑實質分裂；作者指出全區呈現「天主教區較穩、東正教與伊斯蘭區（塞、波黑）內部矛盾危機猶存」的鮮明對比。`
+          }
+        ],
+        quote: `前南斯拉夫分裂五年後形成鮮明對比：天主教且鄰近西歐的斯、克政經轉型較穩；東正教與伊斯蘭的塞、波黑則危機猶存。`,
+        quoteNote: `第九章全章區域對比總結`,
+        timeline: [
+          { date: `1993 年 4 月`, text: `馬其頓以「前南斯拉夫馬其頓共和國」（FYROM）名義加入聯合國。` },
+          { date: `1994 年 3 月`, text: `克羅埃西亞與波黑穆斯林簽署《華盛頓協定》，組成穆克聯邦共同抗塞。` },
+          { date: `1995 年底`, text: `各方簽署《岱頓協定》，正式結束長達四十四個月的波黑內戰。` },
+          { date: `1996 年 6 月`, text: `斯洛文尼亞與歐洲共同體簽署《準會員國協定》，率先接軌歐洲整合。` },
+          { date: `1997 年 7 月`, text: `東斯拉沃尼亞和平併入克羅埃西亞，克國完成領土統一。` }
+        ],
+        summary: `天主教且鄰近西歐的斯洛文尼亞與克羅埃西亞轉型較穩（斯國通膨降至 9.3%）；馬其頓受希臘封鎖與阿族問題掣肘；波黑則呈「表面統一、實質分裂」。`,
+        mapFocus: {
+          primary: [`Slovenia`, `Croatia`, `Bosnia`, `North Macedonia`],
+          secondary: [`Serbia`, `Greece`, `Albania`],
+          pins: [`Ljubljana`, `Zagreb`, `Sarajevo`, `Skopje`],
+          caption: `比較 1990 年代四個獨立共和國的分化命運：斯、克接軌西歐，波黑依《岱頓協定》內部分治，馬其頓受制於南部希臘與西側阿族壓力。`
+        },
+        diagramType: `ch9`
+      },
+      {
+        num: 10,
+        code: `CH.10`,
+        era: `transition`,
+        eraLabel: `第四部｜後共轉型與民主回歸`,
+        title: `國際社會對南聯盟之態度`,
+        period: `1991 ～ 2002 年`,
+        sectionsCount: `全章三節`,
+        standfirst: `從 1992 年全面禁運制裁、1999 年北約轟炸 78 天「以戰逼和」，到《巴爾幹重建計畫》推動區域「歐洲化」，國際社會徹底重塑了南聯盟的內外處境。`,
+        narrative: `第十章分為三節，探討由塞爾維亞與黑山組成的「南斯拉夫聯盟共和國」（南聯盟）在 1990 年代如何因介入鄰國衝突與科索沃危機而陷入全面國際孤立。自 1992 年 6 月起，聯合國與西方國家對南聯盟實施嚴厲的經濟禁運與外交制裁；當 1998 年 3 月科索沃危機爆發並遭塞軍血腥鎮壓時，外交斡旋最終破局，引發 1999 年 3 月至 6 月北約對南聯盟長達 78 天的空襲轟炸，迫使貝爾格萊德簽署《科索沃和平協議》並接受聯合國進駐維和。停火後，國際社會隨即於 1999 年 7 月 30 日在薩拉耶佛高峰會簽署《巴爾幹重建計畫》（穩定公約），一方面協助區域重建與「歐洲化」，一方面以經濟援助為槓桿公開施壓米洛塞維奇政權下台，科索沃亦於 2002 年 3 月舉行議會選舉並選出魯戈瓦為首任總統。`,
+        subsections: [
+          {
+            kicker: `第一節｜孤立與禁運制裁`,
+            title: `介入克波內戰的國際代價`,
+            body: `1992 年 6 月起全面禁運重創南聯盟貿易、金融與外交地位，使其被排除在歐洲整合進程之外，國內社會經濟急遽惡化。`
+          },
+          {
+            kicker: `第二節｜科索沃危機與武力干預`,
+            title: `北約 78 天空襲與「以戰逼和」`,
+            body: `1998 年科索沃阿族衝突升高，南聯盟武力鎮壓招致 1999 年北約長達 78 天的空襲，最終簽署《科索沃和平協議》，南聯盟失去對科索沃實質控制。`
+          },
+          {
+            kicker: `第三節｜戰後重建與歐洲化`,
+            title: `《巴爾幹重建計畫》與施壓米氏`,
+            body: `1999 年 7 月薩拉耶佛峰會推動《巴爾幹穩定公約》，將重建援助與民主化掛鉤，迫使塞爾維亞民眾與反對派看清政權孤立的代價。`
+          }
+        ],
+        quote: `停火後西方藉由《巴爾幹重建計畫》與《巴爾幹穩定公約》推動區域「歐洲化」，並以外交經濟槓桿施壓米洛塞維奇下台。`,
+        quoteNote: `第十章戰後國際佈局`,
+        timeline: [
+          { date: `1992 年 6 月起`, text: `國際社會因南聯盟介入克、波內戰，對其實施全面經濟禁運與外交制裁。` },
+          { date: `1998 年 3 月`, text: `科索沃危機全面爆發，塞爾維亞軍警血腥鎮壓引發國際高度震驚。` },
+          { date: `1999 年 3–6 月`, text: `北約對南聯盟展開長達 78 天的空襲轟炸，最終簽署《科索沃和平協議》並由聯合國進駐維和。` },
+          { date: `1999 年 7 月 30 日`, text: `薩拉耶佛高峰會簽署《巴爾幹重建計畫》，啟動「巴爾幹穩定公約」與區域歐洲化。` },
+          { date: `2002 年 3 月`, text: `科索沃舉行議會選舉，溫和派領袖魯戈瓦當選首任總統。` }
+        ],
+        summary: `南聯盟因介入克波內戰遭孤立制裁，後因科索沃衝突引發北約「以戰逼和」並由聯合國進駐維和；西方藉《巴爾幹穩定公約》推動區域「歐洲化」並施壓米氏下台。`,
+        mapFocus: {
+          primary: [`Serbia`, `Kosovo`, `Montenegro`],
+          secondary: [`Bosnia`, `Albania`, `North Macedonia`, `Hungary`],
+          pins: [`Belgrade`, `Kosovo Polje`, `Sarajevo`, `Podgorica`],
+          caption: `標示遭受全面制裁與北約 78 天空襲的南聯盟（塞爾維亞、黑山）、聯合國維和接管的科索沃，以及 1999 年重建峰會所在地薩拉耶佛。`
+        },
+        diagramType: `ch10`
+      },
+      {
+        num: 11,
+        code: `CH.11`,
+        era: `transition`,
+        eraLabel: `第四部｜後共轉型與民主回歸`,
+        title: `邁向民主化回歸歐洲社會`,
+        period: `1990 ～ 2000 年`,
+        sectionsCount: `全章四節（註：收錄至原書第 203 頁）`,
+        standfirst: `歷經發行五千億鈔票的惡性通膨與多年制裁重創，學生、工人與教會「三位一體」在 2000 年十月革命和平推翻米洛塞維奇，開啟回歸歐洲之路。`,
+        narrative: `第十一章將焦點鎖定 1990 年代由塞爾維亞與黑山組成的南斯拉夫聯盟共和國，剖析其在多黨政治角力、惡性通膨、民主轉型與塞黑憲政矛盾中的劇烈震盪。1992 年 4 月塞、黑倉促通過《南聯盟憲法》，但 1993 年 12 月經濟崩盤，創下發行五百億與五千億面額鈔票的驚人惡性通膨紀錄。1996 年 11 月地方選舉作弊引發全國抗爭，首次迫使當局承認反對黨勝選。2000 年總統大選後，面對米洛塞維奇企圖舞弊拒交政權，由學生、工人與塞爾維亞東正教會組成的「三位一體」抗爭陣線於 10 月 5 至 7 日發動和平「十月革命」，成功迫使米氏下台並由柯斯圖尼查就任總統。10 月 8 日歐盟隨即解除禁運制裁並提供兩億歐元援助，南聯盟正式邁向民主化與重建，卻也為日後塞、黑兩國之間潛藏的憲政矛盾留下伏筆。（註：現有掃描來源至第 203 頁為止，第四節後半段關於黑山共和國後續動向與全書結語未收錄。）`,
+        subsections: [
+          {
+            kicker: `第一節｜多黨政治角力`,
+            title: `倉促憲法與 1996 年地方選舉抗爭`,
+            body: `1992 年 4 月倉促成立南聯盟後，在野黨歷經分化與打壓；1996 年 11 月大規模街頭抗爭迫使米洛塞維奇承認反對黨在貝爾格萊德等城市勝選，累積民間動員經驗。`
+          },
+          {
+            kicker: `第二節｜2000 年「十月革命」`,
+            title: `學生、工人與教會「三位一體」`,
+            body: `2000 年 10 月 5 至 7 日，面對大選舞弊爭議，學生組織、礦工工人與教會形成「三位一體」和平施壓，軍警拒絕對民眾開火，米洛塞維奇下台、柯斯圖尼查就任。`
+          },
+          {
+            kicker: `第三、四節｜經濟重建與塞黑矛盾`,
+            title: `五千億通膨陰影、歐盟兩億援助與憲政伏筆`,
+            body: `走出 1993 年五千億第納爾惡性通膨與制裁廢墟，歐盟於 10 月 8 日迅速解禁並提供兩億歐元援助；但塞爾維亞與黑山在體制定位上的憲政矛盾仍潛藏未解。`
+          }
+        ],
+        quote: `學生、工人與教會「三位一體」在 2000 年十月革命中和平推翻米洛塞維奇政權，使歐盟於翌日隨即解禁並提供兩億歐元援助。`,
+        quoteNote: `第十一章民主轉型關鍵時刻`,
+        timeline: [
+          { date: `1992 年 4 月`, text: `塞爾維亞與黑山倉促通過《南聯盟憲法》，建立兩國聯邦體制。` },
+          { date: `1993 年 12 月`, text: `制裁與戰費拖垮財政，爆發嚴重惡性通膨，政府發行五百億與五千億面額鈔票。` },
+          { date: `1996 年 11 月`, text: `地方選舉抗爭迫使米洛塞維奇當局承認反對黨在主要城市勝選。` },
+          { date: `2000 年 10 月 5–7 日`, text: `爆發和平「十月革命」，米洛塞維奇被迫下台，反對派領袖柯斯圖尼查就任總統。` },
+          { date: `2000 年 10 月 8 日`, text: `歐盟立即解除對南聯盟禁運制裁，並宣布提供兩億歐元緊急援助，開啟回歸歐洲之路。` }
+        ],
+        summary: `歷經制裁重創與惡性通膨後，學生、工人與教會「三位一體」在 2000 年大選後和平推翻米氏政權，開啟南聯盟民主轉型與重返歐洲之路（並埋下塞、黑憲政衝突伏筆）。`,
+        mapFocus: {
+          primary: [`Serbia`, `Montenegro`],
+          secondary: [`Croatia`, `Bosnia`, `Hungary`, `Kosovo`],
+          pins: [`Belgrade`, `Podgorica`, `Kosovo Polje`],
+          caption: `聚焦構成「南聯盟」的塞爾維亞與黑山雙邊格局：貝爾格萊德十月革命現場，以及波德戈里察潛藏的憲政矛盾。`
+        },
+        diagramType: `ch11`
+      }
+    ];
+
+    /* =====================================================================
+       2. GEOGRAPHIC REGIONS & PINS DATA FOR THE VECTOR ATLAS
+       ===================================================================== */
+    const TERRITORIES = {
+      Serbia: {
+        name: `塞爾維亞（Serbia）`,
+        religion: `東正教 · 基里爾字母`,
+        summary: `中世紀尼曼亞王朝與杜山鼎盛核心，1389 年科索沃戰役後淪於鄂圖曼；19 世紀率先獨立並於 1918 年主導中央集權，戰後為南聯邦最大共和國，2000 年十月革命在此終結米洛塞維奇統治。`
+      },
+      Croatia: {
+        name: `克羅埃西亞（Croatia）`,
+        religion: `天主教 · 拉丁字母`,
+        summary: `1526 年後歸屬奧地利哈布斯堡，1830 年代發起伊利里亞運動；第一王國時期力主「聯邦制」對抗塞國集權，二戰發生烏斯塔夏屠殺悲劇，1991 年率先非共化獨立並於 1997 年完整統一國土。`
+      },
+      Slovenia: {
+        name: `斯洛文尼亞（Slovenia）`,
+        religion: `天主教 · 拉丁字母`,
+        summary: `緊鄰奧地利與義大利，工商業發達且長期受中歐文化薰陶；1990 年率先非共化、1991 年 6 月率先獨立，戰後成功將通膨降至 9.3%，於 1996 年簽署歐體《準會員國協定》。`
+      },
+      Bosnia: {
+        name: `波士尼亞—黑塞哥維那（Bosnia & Herzegovina）`,
+        religion: `伊斯蘭教・東正教・天主教交會`,
+        summary: `中世紀居中融合東西教會，鄂圖曼時期伊斯蘭文化落地生根；1878 年交由奧匈管轄、1908 年遭兼併；1992 年公投獨立引爆 44 個月內戰，1995 年《岱頓協定》後呈「表面統一、實質分裂」。`
+      },
+      Montenegro: {
+        name: `黑山／蒙特內哥羅（Montenegro）`,
+        religion: `東正教 · 基里爾／拉丁並行`,
+        summary: `1878 年《柏林和約》獲列強承認獨立；二戰後成為六共和國之一；1992 年與塞爾維亞合組「南斯拉夫聯盟共和國」（南聯盟），但兩國間逐步浮現深層憲政矛盾。`
+      },
+      'North Macedonia': {
+        name: `北馬其頓（North Macedonia）`,
+        religion: `東正教・阿族穆斯林`,
+        summary: `古代馬其頓文明延伸地，受拜占庭東正教與鄂圖曼深刻影響；1991 年 11 月 20 日和平宣布獨立，1993 年以 FYROM 名義加入聯合國，後受希臘封鎖與阿族問題掣肘。`
+      },
+      Kosovo: {
+        name: `科索沃（Kosovo）`,
+        religion: `阿族穆斯林多數・塞族東正教聖地`,
+        summary: `1389 年科索沃戰役歷史舞台；17 世紀末塞人北遷後阿爾巴尼亞族漸成多數；1998 年危機爆發並遭鎮壓，1999 年北約空襲 78 天後由聯合國進駐維和，2002 年魯戈瓦當選首任總統。`
+      },
+      Austria: {
+        name: `奧地利／哈布斯堡（Austria）`,
+        religion: `中歐帝國北翼`,
+        summary: `1526 年後統治克羅埃西亞與斯洛文尼亞，1683 年擊退鄂圖曼圍攻維也納後與俄國競逐巴爾幹，設「邊屯區」並於 1908 年兼併波黑。`
+      },
+      Turkey: {
+        name: `土耳其／鄂圖曼（Ottoman / Turkey）`,
+        religion: `伊斯蘭帝國南翼`,
+        summary: `1453 年滅亡拜占庭，透過三層臣民制、「町碼兒」封邑與稅制誘因在巴爾幹維持數世紀統治，直至 1912–1913 年巴爾幹戰爭退出半島。`
+      },
+      Greece: {
+        name: `希臘（Greece）`,
+        religion: `古典殖民源頭與現代鄰國`,
+        summary: `前 8–前 6 世紀向地中海與黑海殖民；1823 年獲英國承認交戰國地位；1990 年代因國名爭議對獨立後的馬其頓實施經濟封鎖。`
+      }
+    };
+
+    const MAP_PINS = [
+      { id: `Belgrade`, label: `貝爾格萊德`, lon: 20.45, lat: 44.82, territory: `Serbia`, note: `塞爾維亞與南聯邦首都；1961 不結盟峰會、2000 十月革命核心現場。` },
+      { id: `Sarajevo`, label: `薩拉耶佛`, lon: 18.41, lat: 43.86, territory: `Bosnia`, note: `1914 一戰暗殺引爆點；1992–95 圍城戰火；1999《巴爾幹重建計畫》峰會地。` },
+      { id: `Zagreb`, label: `薩格勒布`, lon: 15.98, lat: 45.81, territory: `Croatia`, note: `克羅埃西亞首府；伊利里亞運動與聯邦制主張重鎮。` },
+      { id: `Ljubljana`, label: `盧布爾雅那`, lon: 14.51, lat: 46.05, territory: `Slovenia`, note: `斯洛文尼亞首府；1990 率先非共化並引領接軌歐洲體系。` },
+      { id: `Skopje`, label: `斯科普里`, lon: 21.43, lat: 42.00, territory: `North Macedonia`, note: `馬其頓首府；1991 年 11 月宣布和平獨立。` },
+      { id: `Podgorica`, label: `波德戈里察`, lon: 19.26, lat: 42.44, territory: `Montenegro`, note: `黑山首府；與塞爾維亞共組南聯盟卻潛藏憲政分歧。` },
+      { id: `Kosovo Polje`, label: `科索沃波列`, lon: 21.10, lat: 42.64, territory: `Kosovo`, note: `1389 年科索沃戰役古戰場；1998–99 年北約干預與聯合國維和焦點。` },
+      { id: `Vienna`, label: `維也納`, lon: 16.37, lat: 48.21, territory: `Austria`, note: `哈布斯堡帝國都城；1683 年阻擋鄂圖曼西進的關鍵轉折點。` },
+      { id: `Constantinople`, label: `伊斯坦堡（君士坦丁堡）`, lon: 28.98, lat: 41.01, territory: `Turkey`, note: `拜占庭故都，1453 年淪為鄂圖曼帝國首都。` }
+    ];
+
+    /* =====================================================================
+       3. APPLICATION STATE
+       ===================================================================== */
+    let activeChapter = 1;
+    let activeEra = `all`;
+    let activeMapMode = `chapter`;
+    let activeTerritory = `Serbia`;
+    let worldTopoData = null;
+
+    /* =====================================================================
+       4. BESPOKE CHAPTER ANALYTICAL DIAGRAMS (Inline SVG using CSS tokens)
+       ===================================================================== */
+    function buildChapterDiagram(ch) {
+      if (ch.diagramType === `ch1`) {
+        return {
+          title: `圖解 1-1｜巴爾幹族群形成的三層歷史疊加（遠古至 14 世紀）`,
+          source: `依據第一章第一至三節整理`,
+          svg: `
+            <svg viewBox="0 0 680 185" role="img" aria-label="巴爾幹族群形成三層疊加圖">
+              <line x1="20" y1="92" x2="660" y2="92" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"/>
+              <g>
+                <rect x="20" y="24" width="145" height="136" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="32" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">前 8–前 1 世紀</text>
+                <text x="32" y="72" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">希臘化與羅馬化</text>
+                <text x="32" y="98" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">沿岸殖民・亞歷山大</text>
+                <text x="32" y="118" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">羅馬行省道路與城市</text>
+                <text x="32" y="144" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">建立歐亞戰略底座</text>
+              </g>
+              <polygon points="172,92 186,85 186,99" fill="var(--primary)"/>
+              <g>
+                <rect x="194" y="24" width="145" height="136" fill="var(--background)" stroke="var(--primary)" stroke-width="2"/>
+                <text x="206" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">6–7 世紀</text>
+                <text x="206" y="72" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">斯拉夫人南遷</text>
+                <text x="206" y="98" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">大規模遷入多山半島</text>
+                <text x="206" y="118" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">受地形阻隔各自演化</text>
+                <text x="206" y="144" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">奠定南斯拉夫人口基底</text>
+              </g>
+              <polygon points="346,92 360,85 360,99" fill="var(--primary)"/>
+              <g>
+                <rect x="368" y="24" width="145" height="136" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="380" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">自然地形作用</text>
+                <text x="380" y="72" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">山地促成民族分化</text>
+                <text x="380" y="98" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">塞・克・斯・波黑</text>
+                <text x="380" y="118" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">黑山與馬其頓分化</text>
+                <text x="380" y="144" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">六大族群雛形確立</text>
+              </g>
+              <polygon points="520,92 534,85 534,99" fill="var(--primary)"/>
+              <g>
+                <rect x="542" y="24" width="118" height="136" fill="var(--background)" stroke="var(--secondary)" stroke-width="2"/>
+                <text x="552" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">12–14 世紀</text>
+                <text x="552" y="72" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">中世紀王國</text>
+                <text x="552" y="98" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">尼曼亞建國</text>
+                <text x="552" y="118" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">杜山時期鼎盛</text>
+                <text x="552" y="144" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">波黑王國興起</text>
+              </g>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch2`) {
+        return {
+          title: `圖解 2-1｜東西羅馬與教會分裂塑造的巴爾幹文化斷層`,
+          source: `依據第二章總結與年表繪製`,
+          svg: `
+            <svg viewBox="0 0 680 190" role="img" aria-label="巴爾幹文化與宗教斷層示意圖">
+              <rect x="20" y="18" width="210" height="150" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="34" y="42" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--tertiary)">西翼｜西羅馬／羅馬教廷</text>
+              <text x="34" y="68" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">斯洛文尼亞・克羅埃西亞</text>
+              <line x1="34" y1="82" x2="216" y2="82" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="34" y="106" font-family="var(--font-body)" font-size="13" fill="var(--on-surface)">信仰：羅馬天主教</text>
+              <text x="34" y="128" font-family="var(--font-body)" font-size="13" fill="var(--on-surface)">書寫：拉丁字母</text>
+              <text x="34" y="152" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">476 年後更深融入中歐體系</text>
+
+              <rect x="242" y="18" width="196" height="150" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="256" y="42" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">交會緩衝地帶</text>
+              <text x="256" y="68" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">波士尼亞（波黑）</text>
+              <line x1="256" y1="82" x2="424" y2="82" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="256" y="106" font-family="var(--font-body)" font-size="13" fill="var(--on-surface)">位置：居於東西分界線</text>
+              <text x="256" y="128" font-family="var(--font-body)" font-size="13" fill="var(--on-surface)">特徵：兩大文化居中融合</text>
+              <text x="256" y="152" font-family="var(--font-label)" font-size="11" fill="var(--primary)">1463 年淪於鄂圖曼帝國</text>
+
+              <rect x="450" y="18" width="210" height="150" fill="var(--background)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="464" y="42" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">東翼｜拜占庭（東羅馬）</text>
+              <text x="464" y="68" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">塞爾維亞・馬其頓</text>
+              <line x1="464" y1="82" x2="646" y2="82" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="464" y="106" font-family="var(--font-body)" font-size="13" fill="var(--on-surface)">信仰：拜占庭東正教</text>
+              <text x="464" y="128" font-family="var(--font-body)" font-size="13" fill="var(--on-surface)">書寫：基里爾字母</text>
+              <text x="464" y="152" font-family="var(--font-label)" font-size="11" fill="var(--primary)">1389 科索沃戰敗・1459 淪陷</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch3`) {
+        return {
+          title: `圖解 3-1｜鄂圖曼帝國在巴爾幹的興衰弧線與統治支柱（1361–1913）`,
+          source: `依據第三章時間軸與制度分析繪製`,
+          svg: `
+            <svg viewBox="0 0 680 195" role="img" aria-label="鄂圖曼帝國興衰曲線圖">
+              <line x1="40" y1="145" x2="650" y2="145" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="40" y1="45" x2="650" y2="45" stroke="var(--outline-variant)" stroke-width="1"/>
+              <line x1="40" y1="95" x2="650" y2="95" stroke="var(--outline-variant)" stroke-width="1"/>
+              <path d="M 55 128 Q 160 110 265 40 Q 370 30 455 88 T 635 140" fill="none" stroke="var(--primary)" stroke-width="3"/>
+              <circle cx="70" cy="124" r="5" fill="var(--primary)"/>
+              <text x="50" y="165" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">1361/1389</text>
+              <text x="50" y="180" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">科索沃大勝</text>
+
+              <circle cx="170" cy="90" r="5" fill="var(--primary)"/>
+              <text x="145" y="165" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">1453 年</text>
+              <text x="140" y="180" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">攻陷君士坦丁堡</text>
+
+              <circle cx="315" cy="34" r="6" fill="var(--secondary)"/>
+              <text x="275" y="22" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">1520–1566 極盛（蘇萊曼一世）</text>
+              <text x="245" y="65" font-family="var(--font-body)" font-size="11" fill="var(--on-surface)">三層臣民制＋町碼兒封邑＋新兵軍團</text>
+
+              <circle cx="465" cy="92" r="5" fill="var(--data-4)"/>
+              <text x="435" y="165" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">1683/1699</text>
+              <text x="425" y="180" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">維也納戰敗與割地</text>
+
+              <circle cx="630" cy="138" r="5" fill="var(--on-surface)"/>
+              <text x="580" y="165" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">1912–1913</text>
+              <text x="575" y="180" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">巴爾幹戰爭退出</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch4`) {
+        return {
+          title: `圖解 4-1｜哈布斯堡 vs. 鄂圖曼南北對峙與「分化治理」結構`,
+          source: `依據第四章重點整理繪製`,
+          svg: `
+            <svg viewBox="0 0 680 185" role="img" aria-label="兩大帝國南北對峙格局圖">
+              <rect x="20" y="20" width="305" height="145" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="34" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--tertiary)">北翼帝國｜哈布斯堡王朝（1526 起）</text>
+              <text x="34" y="70" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">管轄克羅埃西亞與北部邊界</text>
+              <text x="34" y="96" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">策略：設立軍事「邊屯區」收容北遷塞人</text>
+              <text x="34" y="118" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">影響：1683–99 塞人北遷使科索沃阿族成多數</text>
+              <text x="34" y="146" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">1782 俄奧密約・1815 神聖同盟</text>
+
+              <rect x="355" y="20" width="305" height="145" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="369" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">南翼帝國｜鄂圖曼帝國</text>
+              <text x="369" y="70" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">控制波黑、塞爾維亞南翼與馬其頓</text>
+              <text x="369" y="96" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">策略：以租稅優惠誘導改信伊斯蘭教</text>
+              <text x="369" y="118" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">結果：形成「三大宗教・三種語言・兩種字母」</text>
+              <text x="369" y="146" font-family="var(--font-label)" font-size="11" fill="var(--primary)">分化治理埋下日後族群衝突種子</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch5`) {
+        return {
+          title: `圖解 5-1｜十九世紀民族自決浪潮與 1878《柏林和約》列強重劃`,
+          source: `依據第五章年表繪製`,
+          svg: `
+            <svg viewBox="0 0 680 185" role="img" aria-label="1878 柏林和約重劃示意圖">
+              <rect x="20" y="22" width="195" height="140" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="34" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">本土思潮與起義</text>
+              <text x="34" y="72" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">1804–17 塞族兩階段起義</text>
+              <text x="34" y="96" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">1830s 克國伊利里亞運動</text>
+              <text x="34" y="120" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">1844 加拉沙寧大塞爾維亞</text>
+              <text x="34" y="144" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">1866–68 巴爾幹同盟</text>
+
+              <polygon points="222,92 238,85 238,99" fill="var(--primary)"/>
+              <rect x="246" y="22" width="188" height="140" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="260" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">外力變質與戰事</text>
+              <text x="260" y="76" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">俄土戰爭與泛斯拉夫變質</text>
+              <text x="260" y="106" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">沙俄將泛斯拉夫主義</text>
+              <text x="260" y="126" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">轉化為南下擴張工具</text>
+
+              <polygon points="442,92 458,85 458,99" fill="var(--secondary)"/>
+              <rect x="466" y="22" width="194" height="140" fill="var(--background)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="480" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">1878《柏林和約》結果</text>
+              <text x="480" y="76" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">承認獨立 vs. 列強分贓</text>
+              <text x="480" y="106" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">承認塞・黑・羅正式獨立</text>
+              <text x="480" y="128" font-family="var(--font-body)" font-size="12.5" fill="var(--primary)">波黑卻交由奧匈帝國管轄</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch6`) {
+        return {
+          title: `圖解 6-1｜第一南斯拉夫王國（1918–1941）的憲政僵局與二戰崩解`,
+          source: `依據第六章核心敘事繪製`,
+          svg: `
+            <svg viewBox="0 0 680 185" role="img" aria-label="第一南斯拉夫王國危機結構圖">
+              <rect x="20" y="20" width="205" height="145" fill="var(--background)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="34" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">路線一｜塞爾維亞主張</text>
+              <text x="34" y="72" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">中央集權制</text>
+              <text x="34" y="100" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">1918 建立塞克斯王國</text>
+              <text x="34" y="122" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">1929 改稱南斯拉夫王國</text>
+              <text x="34" y="144" font-family="var(--font-label)" font-size="11" fill="var(--primary)">實行君主獨裁強化控制</text>
+
+              <text x="234" y="96" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--primary)">VS</text>
+
+              <rect x="266" y="20" width="205" height="145" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="280" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--tertiary)">路線二｜克羅埃西亞主張</text>
+              <text x="280" y="72" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">分權聯邦制</text>
+              <text x="280" y="100" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">抵制貝爾格萊德集中權力</text>
+              <text x="280" y="122" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface-variant)">要求保留民族自治地位</text>
+              <text x="280" y="144" font-family="var(--font-label)" font-size="11" fill="var(--tertiary)">議會長期癱瘓動盪不斷</text>
+
+              <polygon points="478,92 492,85 492,99" fill="var(--primary)"/>
+              <rect x="500" y="20" width="160" height="145" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="512" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-primary-container)">1941 年 4 月劇變</text>
+              <text x="512" y="72" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">德軍攻佔瓜分</text>
+              <text x="512" y="100" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">克國「烏斯塔夏」</text>
+              <text x="512" y="120" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">大規模屠殺塞族</text>
+              <text x="512" y="146" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-primary-container)">種下極深歷史血仇</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch7`) {
+        return {
+          title: `圖解 7-1｜狄托「三十五年威權穩定」四大支柱與 1980 年後崩解機制`,
+          source: `依據第七章結構整理`,
+          svg: `
+            <svg viewBox="0 0 680 190" role="img" aria-label="狄托體制四大支柱與崩解圖">
+              <rect x="20" y="20" width="145" height="90" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="32" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">支柱 01</text>
+              <text x="32" y="68" font-family="var(--font-headline)" font-size="14" font-weight="700" fill="var(--on-surface)">游擊戰威望</text>
+              <text x="32" y="92" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">1945 建立六國聯邦</text>
+
+              <rect x="175" y="20" width="145" height="90" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="187" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">支柱 02</text>
+              <text x="187" y="68" font-family="var(--font-headline)" font-size="14" font-weight="700" fill="var(--on-surface)">1948 蘇南決裂</text>
+              <text x="187" y="92" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">開創「狄托主義」</text>
+
+              <rect x="330" y="20" width="145" height="90" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="342" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">支柱 03</text>
+              <text x="342" y="68" font-family="var(--font-headline)" font-size="14" font-weight="700" fill="var(--on-surface)">市場社會主義</text>
+              <text x="342" y="92" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">工人自治與外債支撐</text>
+
+              <rect x="485" y="20" width="175" height="90" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="497" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">支柱 04</text>
+              <text x="497" y="68" font-family="var(--font-headline)" font-size="14" font-weight="700" fill="var(--on-surface)">1961 不結盟外交</text>
+              <text x="497" y="92" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">東西兩極間爭取援助</text>
+
+              <rect x="20" y="124" width="640" height="50" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="34" y="147" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--on-primary-container)">1980.5.4 狄托逝世（遺留 200 億美元外債） → 米洛塞維奇崛起 → 1990 斯、克非共化 → 1991.6.25 宣布獨立、內戰爆發</text>
+              <text x="34" y="165" font-family="var(--font-body)" font-size="11.5" fill="var(--on-surface)">結論：三十五年穩定實為高壓統治下的威權假象，矛盾在強人離世後全面引爆。</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch8`) {
+        return {
+          title: `圖解 8-1｜1991–1995 南斯拉夫解體的「內因 × 外因」雙重匯流`,
+          source: `依據第八章重點摘要繪製`,
+          svg: `
+            <svg viewBox="0 0 680 190" role="img" aria-label="南斯拉夫解體內外因矩陣">
+              <rect x="20" y="20" width="215" height="150" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="34" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">內在結構因素</text>
+              <text x="34" y="72" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">1. 斯、克非共化並拒扛財政負擔</text>
+              <text x="34" y="98" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">2. 二戰歷史深仇與民族主義</text>
+              <text x="34" y="124" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">3. 大塞爾維亞主義強勢復活</text>
+              <text x="34" y="152" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">1991.5–12 梅西奇、馬克維奇辭職</text>
+
+              <rect x="247" y="20" width="215" height="150" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="261" y="44" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--tertiary)">外在國際催化</text>
+              <text x="261" y="72" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">1. 東歐民主化浪潮衝擊共產政體</text>
+              <text x="261" y="98" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">2. 1991.12.23 德國搶先承認斯、克</text>
+              <text x="261" y="124" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">3. 歐盟大國猜忌與美俄消極牽制</text>
+              <text x="261" y="152" font-family="var(--font-label)" font-size="11" fill="var(--tertiary)">國際未能及時形成一致調停</text>
+
+              <polygon points="468,95 482,88 482,102" fill="var(--primary)"/>
+              <rect x="490" y="20" width="170" height="150" fill="var(--primary)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="504" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-primary)">聯邦全面解體</text>
+              <text x="504" y="76" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-primary)">1991.11 馬其頓獨立</text>
+              <text x="504" y="108" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-primary)">1992.3 波黑公投</text>
+              <text x="504" y="136" font-family="var(--font-body)" font-size="12.5" fill="var(--on-primary)">引爆四十四個月</text>
+              <text x="504" y="154" font-family="var(--font-body)" font-size="12.5" fill="var(--on-primary)">慘烈波黑內戰</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch9`) {
+        return {
+          title: `圖解 9-1｜後共產時期四國政經轉型分化光譜（1990–1998）`,
+          source: `依據第九章四節與區域總結繪製`,
+          svg: `
+            <svg viewBox="0 0 680 200" role="img" aria-label="後共產四國轉型光譜對比圖">
+              <text x="20" y="24" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">西方文化・天主教圈（政局較穩、工商業發達）</text>
+              <text x="370" y="24" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">結構掣肘與分裂（族群與外交矛盾猶存）</text>
+              <line x1="20" y1="32" x2="660" y2="32" stroke="var(--outline)" stroke-width="1.5"/>
+
+              <rect x="20" y="44" width="150" height="140" fill="var(--background)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="32" y="68" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">斯洛文尼亞</text>
+              <text x="32" y="94" font-family="var(--font-headline)" font-size="22" font-weight="700" fill="var(--secondary)">9.3%</text>
+              <text x="32" y="114" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">成功壓低通膨率</text>
+              <text x="32" y="142" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">1996.6 與歐體簽</text>
+              <text x="32" y="160" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">《準會員國協定》</text>
+
+              <rect x="182" y="44" width="150" height="140" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="194" y="68" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">克羅埃西亞</text>
+              <text x="194" y="94" font-family="var(--font-headline)" font-size="18" font-weight="700" fill="var(--tertiary)">1997 統一</text>
+              <text x="194" y="114" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">東斯拉沃尼亞併入</text>
+              <text x="194" y="142" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">1994.3《華盛頓協定》</text>
+              <text x="194" y="160" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">轉型步入穩定軌道</text>
+
+              <rect x="348" y="44" width="150" height="140" fill="var(--surface-container-low)" stroke="var(--data-4)" stroke-width="2"/>
+              <text x="360" y="68" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">馬其頓</text>
+              <text x="360" y="94" font-family="var(--font-headline)" font-size="18" font-weight="700" fill="var(--data-4)">FYROM</text>
+              <text x="360" y="114" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">1993.4 加入聯合國名義</text>
+              <text x="360" y="142" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">受希臘邊界封鎖</text>
+              <text x="360" y="160" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">與國內阿族問題掣肘</text>
+
+              <rect x="510" y="44" width="150" height="140" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="522" y="68" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">波士尼亞—黑塞</text>
+              <text x="522" y="94" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-primary-container)">表面統一</text>
+              <text x="522" y="114" font-family="var(--font-label)" font-size="11" fill="var(--on-primary-container)">實質分裂（岱頓協定）</text>
+              <text x="522" y="142" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">1995 年底止戰</text>
+              <text x="522" y="160" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">內部矛盾依然嚴峻</text>
+            </svg>`
+        };
+      }
+      if (ch.diagramType === `ch10`) {
+        return {
+          title: `圖解 10-1｜南聯盟從國際孤立到「以戰逼和」與歐洲化重建路徑（1992–2002）`,
+          source: `依據第十章三節整理`,
+          svg: `
+            <svg viewBox="0 0 680 185" role="img" aria-label="南聯盟國際制裁與北約干預流程">
+              <rect x="20" y="24" width="148" height="136" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="32" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">1992.6 起</text>
+              <text x="32" y="74" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">全面孤立制裁</text>
+              <text x="32" y="102" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">因介入克波內戰</text>
+              <text x="32" y="122" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">遭實施全面禁運</text>
+
+              <polygon points="174,92 186,85 186,99" fill="var(--primary)"/>
+              <rect x="192" y="24" width="148" height="136" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="204" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-primary-container)">1998.3 – 1999.6</text>
+              <text x="204" y="74" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">科索沃與北約空襲</text>
+              <text x="204" y="102" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">北約轟炸 78 天</text>
+              <text x="204" y="122" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">簽和平協議・UN維和</text>
+
+              <polygon points="346,92 358,85 358,99" fill="var(--primary)"/>
+              <rect x="364" y="24" width="148" height="136" fill="var(--background)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="376" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">1999.7.30</text>
+              <text x="376" y="74" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">《巴爾幹重建計畫》</text>
+              <text x="376" y="102" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">薩拉耶佛穩定公約</text>
+              <text x="376" y="122" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">推動歐洲化與施壓米氏</text>
+
+              <polygon points="518,92 530,85 530,99" fill="var(--secondary)"/>
+              <rect x="536" y="24" width="124" height="136" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="548" y="48" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--tertiary)">2002.3</text>
+              <text x="548" y="74" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">科索沃議會選舉</text>
+              <text x="548" y="102" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">魯戈瓦當選</text>
+              <text x="548" y="122" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">首任科索沃總統</text>
+            </svg>`
+        };
+      }
+      return {
+        title: `圖解 11-1｜2000 年南聯盟「十月革命」動力機制與經濟轉折`,
+        source: `依據第十一章重點整理（掃描來源至第 203 頁）`,
+        svg: `
+          <svg viewBox="0 0 680 195" role="img" aria-label="2000年十月革命動力結構圖">
+            <rect x="20" y="22" width="188" height="150" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+            <text x="34" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">危機累積（1992–1996）</text>
+            <text x="34" y="74" font-family="var(--font-headline)" font-size="15" font-weight="700" fill="var(--on-surface)">惡性通膨與制裁困局</text>
+            <text x="34" y="102" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">1993.12 發行 500 億、</text>
+            <text x="34" y="120" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">5000 億面額鈔票</text>
+            <text x="34" y="148" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">1996.11 地方抗爭首勝</text>
+
+            <polygon points="214,97 228,90 228,104" fill="var(--primary)"/>
+            <rect x="234" y="22" width="212" height="150" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="248" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-primary-container)">2000.10.5–7「十月革命」</text>
+            <text x="248" y="74" font-family="var(--font-headline)" font-size="16" font-weight="700" fill="var(--on-surface)">三位一體和平陣線</text>
+            <text x="248" y="102" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">• 青年學生反抗運動</text>
+            <text x="248" y="122" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">• 礦工與工人大罷工</text>
+            <text x="248" y="142" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">• 塞爾維亞東正教會表態</text>
+            <text x="248" y="162" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-primary-container)">米洛塞維奇下台・柯斯圖尼查就任</text>
+
+            <polygon points="452,97 466,90 466,104" fill="var(--secondary)"/>
+            <rect x="472" y="22" width="188" height="150" fill="var(--background)" stroke="var(--secondary)" stroke-width="2"/>
+            <text x="486" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">2000.10.8 重返歐洲</text>
+            <text x="486" y="74" font-family="var(--font-headline)" font-size="18" font-weight="700" fill="var(--secondary)">2 億歐元援助</text>
+            <text x="486" y="102" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">歐盟立即解除禁運制裁</text>
+            <text x="486" y="124" font-family="var(--font-body)" font-size="12.5" fill="var(--on-surface)">啟動戰後經濟重建</text>
+            <text x="486" y="152" font-family="var(--font-label)" font-size="11" fill="var(--primary)">伏筆：塞、黑憲政矛盾未解</text>
+          </svg>`
+      };
+    }
+
+    /* =====================================================================
+       5. RENDER FUNCTIONS (Hoisted function declarations)
+       ===================================================================== */
+    function scrollToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function renderChapterRail() {
+      const rail = document.getElementById(`chapter-rail`);
+      if (!rail) return;
+
+      rail.innerHTML = CHAPTERS.map(ch => {
+        const isActive = ch.num === activeChapter;
+        const isDimmed = activeEra !== `all` && ch.era !== activeEra;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive ? `true` : `false`}"
+            class="chapter-tab${isActive ? ` active` : ``}${isDimmed ? ` dimmed` : ``}"
+            onclick="selectChapter(${ch.num})">
+            <div class="chapter-tab-meta">
+              <span>${ch.code}</span>
+              <span class="chapter-tab-period">${ch.period}</span>
+            </div>
+            <div class="chapter-tab-title">${ch.title}</div>
+          </button>`;
+      }).join(``);
+    }
+
+    function renderChapterStage() {
+      const stage = document.getElementById(`chapter-stage`);
+      if (!stage) return;
+
+      const ch = CHAPTERS.find(c => c.num === activeChapter);
+      if (!ch) return;
+
+      const diag = buildChapterDiagram(ch);
+      const prevCh = CHAPTERS.find(c => c.num === ch.num - 1);
+      const nextCh = CHAPTERS.find(c => c.num === ch.num + 1);
+
+      const timelineHtml = ch.timeline.map(item => `
+        <li class="timeline-item">
+          <span class="timeline-date">${item.date}</span>
+          <span class="timeline-desc">${item.text}</span>
+        </li>`).join(``);
+
+      const subsectionsHtml = ch.subsections.map(sub => `
+        <div class="sub-block">
+          <span class="sub-block-head">${sub.kicker}</span>
+          <h4>${sub.title}</h4>
+          <p>${sub.body}</p>
+        </div>`).join(``);
+
+      stage.innerHTML = `
+        <div class="chapter-kicker-row">
+          <span class="section-label" style="margin: 0;">第 ${ch.num} 章 / 共 11 章 · ${ch.eraLabel}</span>
+          <span class="tag">核心時期：${ch.period} · ${ch.sectionsCount}</span>
+        </div>
+
+        <div>
+          <h2>${ch.title}</h2>
+        </div>
+
+        <p class="chapter-standfirst">${ch.standfirst}</p>
+
+        <div class="narrative-prose">
+          <p>${ch.narrative}</p>
+        </div>
+
+        <div class="sub-grid">
+          ${subsectionsHtml}
+        </div>
+
+        <blockquote class="pull-quote">
+          「${ch.quote}」
+          <span class="pull-quote-note">—— ${ch.quoteNote}</span>
+        </blockquote>
+
+        <div class="diagram-frame">
+          <div class="diagram-caption">
+            <strong style="color: var(--on-surface); font-size: 0.9rem;">${diag.title}</strong>
+            <span>${diag.source}</span>
+          </div>
+          <div class="diagram-svg-wrap">
+            ${diag.svg}
+          </div>
+        </div>
+
+        <div>
+          <span class="section-label">關鍵時間軸與歷史事件 · CHAPTER TIMELINE</span>
+          <ul class="timeline-list">
+            ${timelineHtml}
+          </ul>
+        </div>
+
+        <div class="chapter-pager">
+          <button
+            type="button"
+            class="btn-secondary"
+            ${prevCh ? `` : `disabled`}
+            onclick="${prevCh ? `selectChapter(${prevCh.num})` : ``}">
+            <i data-lucide="chevron-left" aria-hidden="true" width="16" height="16"></i>
+            <span>${prevCh ? `上一章：第 ${prevCh.num} 章 ${prevCh.title}` : `已位於本書開篇第一章`}</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary"
+            ${nextCh ? `` : `disabled`}
+            onclick="${nextCh ? `selectChapter(${nextCh.num})` : ``}">
+            <span>${nextCh ? `下一章：第 ${nextCh.num} 章 ${nextCh.title}` : `已閱讀至現有掃描最終章（第 11 章）`}</span>
+            <i data-lucide="chevron-right" aria-hidden="true" width="16" height="16"></i>
+          </button>
+        </div>
+      `;
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function filterEra(era, btnEl) {
+      activeEra = era;
+      const btns = document.querySelectorAll(`.era-btn`);
+      btns.forEach(b => b.classList.remove(`active`));
+      if (btnEl) btnEl.classList.add(`active`);
+
+      if (era !== `all`) {
+        const firstInEra = CHAPTERS.find(c => c.era === era);
+        const current = CHAPTERS.find(c => c.num === activeChapter);
+        if (firstInEra && current && current.era !== era) {
+          activeChapter = firstInEra.num;
+        }
+      }
+      renderChapterRail();
+      renderChapterStage();
+      updateAtlasForChapter();
+      renderMasterTable();
+    }
+
+    function selectChapter(num) {
+      activeChapter = num;
+      const ch = CHAPTERS.find(c => c.num === num);
+      if (ch && ch.mapFocus && ch.mapFocus.primary.length > 0) {
+        activeTerritory = ch.mapFocus.primary[0];
+      }
+      renderChapterRail();
+      renderChapterStage();
+      updateAtlasForChapter();
+      renderMasterTable();
+    }
+
+    function setMapMode(mode, btnEl) {
+      activeMapMode = mode;
+      const btns = document.querySelectorAll(`.map-mode-btn`);
+      btns.forEach(b => b.classList.remove(`active`));
+      if (btnEl) btnEl.classList.add(`active`);
+      drawBalkanMap();
+    }
+
+    function selectTerritory(key) {
+      if (TERRITORIES[key]) {
+        activeTerritory = key;
+        renderRegionDossier();
+        drawBalkanMap();
+      }
+    }
+
+    function renderRegionDossier() {
+      const box = document.getElementById(`region-dossier`);
+      if (!box) return;
+
+      const info = TERRITORIES[activeTerritory] || TERRITORIES.Serbia;
+      const ch = CHAPTERS.find(c => c.num === activeChapter);
+      const quickKeys = ch
+        ? Array.from(new Set([...ch.mapFocus.primary, ...ch.mapFocus.secondary])).filter(k => TERRITORIES[k]).slice(0, 6)
+        : [`Serbia`, `Croatia`, `Slovenia`, `Bosnia`, `Montenegro`, `North Macedonia`];
+
+      const chipsHtml = quickKeys.map(k => `
+        <button
+          type="button"
+          class="region-chip-btn${k === activeTerritory ? ` active` : ``}"
+          onclick="selectTerritory('${k}')">${TERRITORIES[k].name.split(`（`)[0]}</button>
+      `).join(``);
+
+      box.innerHTML = `
+        <span class="region-dossier-kicker">地區歷史檔案 · ${info.religion}</span>
+        <h4>${info.name}</h4>
+        <p>${info.summary}</p>
+        <div class="region-chips" aria-label="本章關聯地區快選">
+          ${chipsHtml}
+        </div>
+      `;
+    }
+
+    function updateAtlasForChapter() {
+      const ch = CHAPTERS.find(c => c.num === activeChapter);
+      const subtitle = document.getElementById(`map-subtitle`);
+      if (ch && subtitle) {
+        subtitle.textContent = `第 ${ch.num} 章焦點：${ch.mapFocus.caption}`;
+      }
+      renderRegionDossier();
+      drawBalkanMap();
+    }
+
+    /* =====================================================================
+       6. VECTOR CARTOGRAPHY (D3 + Natural Earth countries-50m.json)
+       ===================================================================== */
+    function resolveTerritoryKey(feature) {
+      if (!feature) return null;
+      const props = feature.properties || {};
+      const name = String(props.name || ``);
+      const id = String(feature.id || ``);
+
+      if (id === `688` || name.includes(`Serbia`)) return `Serbia`;
+      if (id === `191` || name.includes(`Croatia`)) return `Croatia`;
+      if (id === `705` || name.includes(`Slovenia`)) return `Slovenia`;
+      if (id === `070` || name.includes(`Bosnia`)) return `Bosnia`;
+      if (id === `499` || name.includes(`Montenegro`)) return `Montenegro`;
+      if (id === `807` || name.includes(`Macedonia`)) return `North Macedonia`;
+      if (name.includes(`Kosovo`)) return `Kosovo`;
+      if (id === `040` || name === `Austria`) return `Austria`;
+      if (id === `348` || name === `Hungary`) return `Hungary`;
+      if (id === `792` || name === `Turkey`) return `Turkey`;
+      if (id === `300` || name === `Greece`) return `Greece`;
+      if (id === `100` || name === `Bulgaria`) return `Bulgaria`;
+      if (id === `642` || name === `Romania`) return `Romania`;
+      if (id === `008` || name === `Albania`) return `Albania`;
+      if (id === `380` || name === `Italy`) return `Italy`;
+      if (id === `276` || name === `Germany`) return `Germany`;
+      return name || null;
+    }
+
+    function getTerritoryFill(key, ch) {
+      if (!key) return `var(--surface-container-low)`;
+
+      if (activeMapMode === `culture`) {
+        if (key === `Slovenia` || key === `Croatia` || key === `Austria` || key === `Hungary` || key === `Italy`) {
+          return `var(--data-3)`;
+        }
+        if (key === `Serbia` || key === `Montenegro` || key === `North Macedonia` || key === `Greece` || key === `Bulgaria` || key === `Romania`) {
+          return `var(--data-1)`;
+        }
+        if (key === `Bosnia` || key === `Kosovo` || key === `Albania` || key === `Turkey`) {
+          return `var(--data-4)`;
+        }
+        return `var(--surface-container-low)`;
+      }
+
+      if (activeMapMode === `republics`) {
+        const rep6 = [`Slovenia`, `Croatia`, `Bosnia`, `Serbia`, `Montenegro`, `North Macedonia`];
+        if (rep6.includes(key)) return `var(--data-2)`;
+        if (key === `Kosovo`) return `var(--data-1)`;
+        return `var(--surface-container-low)`;
+      }
+
+      /* Chapter focus mode */
+      if (ch && ch.mapFocus.primary.includes(key)) {
+        return `var(--data-1)`;
+      }
+      if (ch && ch.mapFocus.secondary.includes(key)) {
+        return `var(--data-2)`;
+      }
+      return `var(--surface-container-low)`;
+    }
+
+    function updateLegend() {
+      const legend = document.getElementById(`map-legend`);
+      if (!legend) return;
+
+      if (activeMapMode === `culture`) {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-3);"></span>天主教／拉丁字母圈</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-1);"></span>東正教／基里爾字母圈</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-4);"></span>伊斯蘭文化交會帶（波黑・科索沃・阿）</span>
+        `;
+      } else if (activeMapMode === `republics`) {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-2);"></span>前南斯拉夫六大加盟共和國</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-1);"></span>科索沃（1999 聯合國維和接管）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--surface-container-low);"></span>周邊鄰國</span>
+        `;
+      } else {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-1);"></span>本章核心歷史舞台</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--data-2);"></span>關聯鄰邦／列強版圖</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--surface-container-low);"></span>其餘周邊地區</span>
+        `;
+      }
+    }
+
+    function drawBalkanMap() {
+      updateLegend();
+      const container = document.getElementById(`balkan-map`);
+      if (!container || !window.d3 || !window.topojson) return;
+
+      const statusEl = document.getElementById(`map-status`);
+      if (!worldTopoData) {
+        if (statusEl) statusEl.textContent = `載入 Natural Earth 50m 向量邊界中…`;
+        return;
+      }
+
+      const ch = CHAPTERS.find(c => c.num === activeChapter);
+      const width = container.clientWidth || 460;
+      const height = container.clientHeight || 430;
+
+      const countries = topojson.feature(worldTopoData, worldTopoData.objects.countries);
+
+      const projection = d3.geoMercator()
+        .center([19.8, 43.7])
+        .scale(width * 3.35)
+        .translate([width / 2, height / 2]);
+
+      const path = d3.geoPath(projection);
+
+      d3.select(container).selectAll(`svg`).remove();
+      const svg = d3.select(container)
+        .insert(`svg`, `#map-status`)
+        .attr(`viewBox`, `0 0 ${width} ${height}`)
+        .attr(`role`, `img`)
+        .attr(`aria-label`, `巴爾幹半島互動向量地圖`);
+
+      /* Subtle coordinate graticule */
+      svg.append(`path`)
+        .datum(d3.geoGraticule().step([4, 4])())
+        .attr(`d`, path)
+        .attr(`fill`, `none`)
+        .attr(`stroke`, `var(--outline-variant)`)
+        .attr(`stroke-width`, 0.6)
+        .attr(`stroke-dasharray`, `2 3`);
+
+      /* Country polygons */
+      svg.append(`g`)
+        .selectAll(`path`)
+        .data(countries.features)
+        .join(`path`)
+        .attr(`d`, path)
+        .attr(`fill`, d => getTerritoryFill(resolveTerritoryKey(d), ch))
+        .attr(`fill-opacity`, d => {
+          const key = resolveTerritoryKey(d);
+          if (key === activeTerritory) return 0.96;
+          if (activeMapMode === `chapter` && ch && (ch.mapFocus.primary.includes(key) || ch.mapFocus.secondary.includes(key))) return 0.72;
+          if (activeMapMode !== `chapter` && key && TERRITORIES[key]) return 0.72;
+          return 0.9;
+        })
+        .attr(`stroke`, d => resolveTerritoryKey(d) === activeTerritory ? `var(--on-surface)` : `var(--outline)`)
+        .attr(`stroke-width`, d => resolveTerritoryKey(d) === activeTerritory ? 1.8 : 0.7)
+        .style(`cursor`, d => TERRITORIES[resolveTerritoryKey(d)] ? `pointer` : `default`)
+        .on(`click`, function (event, d) {
+          const key = resolveTerritoryKey(d);
+          if (key && TERRITORIES[key]) {
+            selectTerritory(key);
+          }
+        });
+
+      /* Chapter focus city & battle pins */
+      const activePins = ch ? MAP_PINS.filter(p => ch.mapFocus.pins.includes(p.id)) : MAP_PINS;
+      const pinGroups = svg.append(`g`)
+        .selectAll(`g`)
+        .data(activePins)
+        .join(`g`)
+        .attr(`transform`, d => {
+          const coords = projection([d.lon, d.lat]);
+          return coords ? `translate(${coords[0]}, ${coords[1]})` : `translate(-100, -100)`;
+        })
+        .style(`cursor`, `pointer`)
+        .on(`click`, function (event, d) {
+          if (TERRITORIES[d.territory]) {
+            selectTerritory(d.territory);
+          }
+        });
+
+      pinGroups.append(`rect`)
+        .attr(`x`, -4.5)
+        .attr(`y`, -4.5)
+        .attr(`width`, 9)
+        .attr(`height`, 9)
+        .attr(`fill`, `var(--background)`)
+        .attr(`stroke`, `var(--on-surface)`)
+        .attr(`stroke-width`, 2);
+
+      pinGroups.append(`text`)
+        .attr(`x`, 8)
+        .attr(`y`, 4)
+        .attr(`font-family`, `var(--font-label)`)
+        .attr(`font-size`, `11px`)
+        .attr(`font-weight`, `700`)
+        .attr(`fill`, `var(--on-surface)`)
+        .attr(`stroke`, `var(--background)`)
+        .attr(`stroke-width`, 3)
+        .attr(`paint-order`, `stroke`)
+        .text(d => d.label);
+
+      if (statusEl) {
+        statusEl.textContent = `向量邊界：Natural Earth 50m（點擊色塊或據點檢視檔案）`;
+      }
+    }
+
+    function initWorldAtlas() {
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(r => {
+          if (!r.ok) throw new Error(`HTTP ` + r.status);
+          return r.json();
+        })
+        .then(topo => {
+          worldTopoData = topo;
+          drawBalkanMap();
+        })
+        .catch(() => {
+          const statusEl = document.getElementById(`map-status`);
+          if (statusEl) {
+            statusEl.textContent = `離線預覽模式：請點選下方地區按鈕檢視各國檔案`;
+          }
+        });
+    }
+
+    /* =====================================================================
+       7. MASTER 11-CHAPTER REFERENCE TABLE
+       ===================================================================== */
+    function renderMasterTable() {
+      const tbody = document.getElementById(`master-table-body`);
+      const emptyEl = document.getElementById(`table-empty-state`);
+      const tableEl = document.getElementById(`master-table`);
+      const searchEl = document.getElementById(`table-search`);
+      const eraEl = document.getElementById(`table-era`);
+      if (!tbody || !emptyEl || !tableEl) return;
+
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const eraFilter = eraEl ? eraEl.value : `all`;
+
+      const filtered = CHAPTERS.filter(ch => {
+        if (eraFilter !== `all` && ch.era !== eraFilter) return false;
+        if (!q) return true;
+        const haystack = [
+          `第` + ch.num + `章`,
+          ch.title,
+          ch.period,
+          ch.summary,
+          ...ch.timeline.map(t => t.date + ` ` + t.text)
+        ].join(` `).toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = ``;
+        tableEl.hidden = true;
+        emptyEl.hidden = false;
+        return;
+      }
+
+      tableEl.hidden = false;
+      emptyEl.hidden = true;
+
+      tbody.innerHTML = filtered.map(ch => {
+        const eventsList = ch.timeline.map(t => `<li><strong>${t.date}</strong>：${t.text}</li>`).join(``);
+        const isCurrent = ch.num === activeChapter;
+        return `
+          <tr class="${isCurrent ? `active-row` : ``}" tabindex="0" onclick="jumpFromTable(${ch.num})" onkeydown="handleTableRowKey(event, ${ch.num})">
+            <td class="td-ch">第 ${ch.num} 章</td>
+            <td><strong>${ch.title}</strong></td>
+            <td class="td-period">${ch.period}</td>
+            <td class="td-events"><ul>${eventsList}</ul></td>
+            <td>${ch.summary}</td>
+          </tr>`;
+      }).join(``);
+    }
+
+    function filterMasterTable() {
+      renderMasterTable();
+    }
+
+    function resetTableFilters() {
+      const searchEl = document.getElementById(`table-search`);
+      const eraEl = document.getElementById(`table-era`);
+      if (searchEl) searchEl.value = ``;
+      if (eraEl) eraEl.value = `all`;
+      renderMasterTable();
+    }
+
+    function jumpFromTable(num) {
+      selectChapter(num);
+      scrollToSection(`chapter-explorer`);
+    }
+
+    function handleTableRowKey(event, num) {
+      if (event.key === `Enter` || event.key === ` `) {
+        event.preventDefault();
+        jumpFromTable(num);
+      }
+    }
+
+    /* =====================================================================
+       8. BOOTSTRAP
+       ===================================================================== */
+    document.addEventListener(`DOMContentLoaded`, function () {
+      renderChapterRail();
+      renderChapterStage();
+      updateAtlasForChapter();
+      renderMasterTable();
+      initWorldAtlas();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      let resizeTimer = null;
+      window.addEventListener(`resize`, function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(drawBalkanMap, 180);
+      });
+    });
+  </script>
+</body>
+</html>
